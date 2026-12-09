@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أثر صغير — كتاب قصصي تفاعلي للمتطوعين</title>
+  <style>
+    :root {
+      --bg-warm: #F6EFE4;
+      --bg-desk: #EADCC8;
+      --paper: #FFFBF3;
+      --paper-edge: #EFE3CE;
+      --ink: #382B24;
+      --ink-soft: #6A584D;
+      --terracotta: #D36B52;
+      --terracotta-soft: #F9E5DE;
+      --sage: #5E8C71;
+      --sage-soft: #E3F0E7;
+      --ochre: #D99B38;
+      --ochre-soft: #FBF0D9;
+      --slate: #526B82;
+      --slate-soft: #E4ECF3;
+      --wood-top: #B8875B;
+      --wood-front: #9B6C44;
+      --wood-shadow: rgba(74, 48, 28, 0.22);
+      --radius-book: 24px;
+      --radius-card: 18px;
+      --shadow-soft: 0 14px 36px rgba(68, 47, 30, 0.12);
+      --shadow-card: 0 8px 22px rgba(68, 47, 30, 0.09);
+      --font-sans: 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, Arial, sans-serif;
+      --font-serif: 'Amiri', 'Traditional Arabic', 'Geeza Pro', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--bg-warm);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 245, 224, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(226, 206, 180, 0.55) 0%, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 90, 60, 0.015) 0px,
+          rgba(120, 90, 60, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      overflow-x: hidden;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==================== SHELF VIEW ==================== */
+    .shelf-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .shelf-header {
+      text-align: center;
+      margin-bottom: 26px;
+      padding-top: 8px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--paper);
+      border: 1.5px solid var(--paper-edge);
+      color: var(--sage);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(68, 47, 30, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .shelf-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .shelf-subtitle {
+      font-size: clamp(0.96rem, 2vw, 1.08rem);
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin: 0 auto 16px;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 251, 243, 0.92);
+      border: 1.5px solid #E5D7C1;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(68, 47, 30, 0.06);
+    }
+
+    .progress-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E2D5C1;
+      transition: background 0.35s ease, transform 0.35s ease;
+    }
+
+    .progress-dot.done {
+      background: var(--sage);
+      transform: scale(1.15);
+    }
+
+    /* Cozy Bookshelf Container */
+    .bookshelf-stage {
+      position: relative;
+      margin: 8px auto 0;
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      padding: 10px 16px 0;
+      align-items: end;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wood-ledge {
+      height: 28px;
+      margin-top: -6px;
+      border-radius: 10px 10px 14px 14px;
+      background: linear-gradient(180deg, #C7986C 0%, var(--wood-top) 35%, var(--wood-front) 100%);
+      box-shadow:
+        0 14px 24px var(--wood-shadow),
+        inset 0 2px 3px rgba(255, 240, 215, 0.45);
+      position: relative;
+      z-index: 1;
+    }
+
+    .wood-ledge::after {
+      content: "";
+      position: absolute;
+      inset: 6px 24px auto 24px;
+      height: 2px;
+      background: rgba(255, 240, 215, 0.25);
+      border-radius: 2px;
+    }
+
+    /* Individual Book Card */
+    .book-card {
+      position: relative;
+      background: var(--paper);
+      border-radius: 18px 8px 8px 18px;
+      border: 2px solid #E5D6BF;
+      padding: 14px 16px 18px 14px;
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow:
+        -6px 10px 22px rgba(65, 42, 24, 0.14),
+        inset -10px 0 14px rgba(120, 86, 54, 0.08);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.25s ease;
+      font-family: inherit;
+      color: inherit;
+      width: 100%;
+    }
+
+    /* Book spine accent on the right edge (RTL book spine!) */
+    .book-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      border-radius: 0 16px 16px 0;
+      background: var(--spine-color, var(--sage));
+      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .book-card:hover,
+    .book-card:focus-visible {
+      transform: translateY(-10px) rotate(-0.8deg);
+      box-shadow:
+        -10px 20px 34px rgba(65, 42, 24, 0.2),
+        inset -10px 0 14px rgba(120, 86, 54, 0.08);
+      border-color: var(--spine-color, var(--sage));
+      outline: none;
+    }
+
+    .book-card[data-theme="slate"] { --spine-color: #6B8299; --tag-bg: #E7EFF6; --tag-ink: #3E566E; }
+    .book-card[data-theme="terracotta"] { --spine-color: #CF7058; --tag-bg: #FAE7E1; --tag-ink: #8E3F2C; }
+    .book-card[data-theme="sage"] { --spine-color: #5E8C71; --tag-bg: #E3F0E7; --tag-ink: #2F5D43; }
+
+    .book-cover-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid rgba(110, 85, 60, 0.14);
+      background: #F5EDE0;
+      position: relative;
+      margin-right: 4px;
+    }
+
+    .book-cover-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .completed-ribbon {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #4E7E61;
+      color: #FFFDF8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(36, 70, 50, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .book-meta {
+      padding-right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .book-archetype {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--tag-bg);
+      color: var(--tag-ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .book-name {
+      font-family: var(--font-serif);
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .book-teaser {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .book-cta {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--spine-color);
+    }
+
+    /* Completion Banner on Shelf */
+    .completion-banner {
+      margin: 26px auto 0;
+      max-width: 780px;
+      background: linear-gradient(135deg, #FFFBF2 0%, #EDF6EE 100%);
+      border: 2px solid #BDD7C4;
+      border-radius: 20px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-card);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .completion-banner-text h3 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      color: #2E5A40;
+      margin-bottom: 4px;
+    }
+
+    .completion-banner-text p {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .reset-btn {
+      background: #FFFBF3;
+      border: 1.5px solid #B7CEBE;
+      color: #356348;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: #E6F2E9;
+      transform: translateY(-1px);
+    }
+
+    .shelf-footer-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    /* ==================== READER VIEW ==================== */
+    .reader-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .reader-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-shelf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--paper);
+      border: 1.5px solid #E2D4BD;
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(68, 47, 30, 0.06);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-shelf-btn:hover {
+      background: #F6ECDC;
+      transform: translateY(-1px);
+    }
+
+    .reader-story-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .page-counter-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--paper);
+      border: 1.5px solid #E2D4BD;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* Open Book Frame */
+    .book-frame {
+      position: relative;
+      background: var(--paper);
+      border-radius: var(--radius-book);
+      border: 2px solid #E3D4BC;
+      box-shadow:
+        var(--shadow-soft),
+        0 6px 0 #EFE3CE,
+        0 10px 0 #E4D3B8;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    /* Page turn animation classes */
+    .book-frame.turning-out {
+      opacity: 0;
+      transform: translateX(26px) scale(0.985);
+    }
+
+    .book-frame.turning-in {
+      animation: pageTurnIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pageTurnIn {
+      from {
+        opacity: 0;
+        transform: translateX(-22px) scale(0.988);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top Half: Illustrated Scene */
+    .scene-container {
+      position: relative;
+      width: 100%;
+      padding: 16px 16px 0;
+      background: linear-gradient(180deg, #FBF4E7 0%, #FFFBF3 100%);
+    }
+
+    .scene-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 7.6;
+      min-height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(130, 102, 74, 0.18);
+      box-shadow: inset 0 0 24px rgba(58, 42, 28, 0.08);
+      background: #F3EAD9;
+    }
+
+    .scene-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Page Badge inside Scene (e.g., "بعد سنة...") */
+    .scene-era-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 251, 243, 0.94);
+      border: 1.5px solid #DFC9A4;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      padding: 5px 15px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(56, 43, 36, 0.14);
+      z-index: 4;
+    }
+
+    /* Empathy Lens Toggle Button */
+    .empathy-toggle-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 251, 243, 0.95);
+      border: 2px solid #D9B98B;
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(56, 43, 36, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .empathy-toggle-btn:hover {
+      transform: translateY(-2px);
+      background: #FFF6E6;
+      border-color: var(--ochre);
+    }
+
+    .empathy-toggle-btn.active {
+      background: #4C6B82;
+      border-color: #3E596E;
+      color: #FFFDF8;
+    }
+
+    .empathy-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ochre);
+      box-shadow: 0 0 0 0 rgba(217, 155, 56, 0.65);
+      animation: pulseRing 2s infinite;
+    }
+
+    .empathy-toggle-btn.active .empathy-pulse {
+      background: #FFE599;
+      animation: none;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 155, 56, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(217, 155, 56, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 155, 56, 0); }
+    }
+
+    /* Thought Cloud Overlay */
+    .thought-cloud {
+      position: absolute;
+      z-index: 5;
+      max-width: min(330px, 76%);
+      background: rgba(255, 253, 248, 0.97);
+      border: 2px solid #D4C4AC;
+      border-radius: 24px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 28px rgba(45, 36, 28, 0.18);
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      transition: opacity 0.3s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .thought-cloud.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .thought-cloud-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 3px;
+    }
+
+    /* Little cloud trail dots */
+    .thought-cloud::before,
+    .thought-cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 253, 248, 0.97);
+      border: 2px solid #D4C4AC;
+      border-radius: 50%;
+    }
+
+    .thought-cloud::before {
+      width: 14px;
+      height: 14px;
+      bottom: -11px;
+      left: 46%;
+    }
+
+    .thought-cloud::after {
+      width: 9px;
+      height: 9px;
+      bottom: -21px;
+      left: 49%;
+    }
+
+    /* Bottom Half: Narrative & Choices */
+    .story-body {
+      padding: 20px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--paper);
+    }
+
+    .narrative-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .narrative-line {
+      font-family: var(--font-serif);
+      font-size: clamp(1.16rem, 2.3vw, 1.38rem);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .narrative-line.emphasis {
+      color: var(--terracotta);
+      font-weight: 700;
+    }
+
+    /* Moral Callout on Ripple Effect Page */
+    .moral-ribbon {
+      max-width: 740px;
+      margin: 2px auto 0;
+      background: linear-gradient(135deg, #FDF4E3 0%, #F7EBDA 100%);
+      border: 1.5px solid #E3C99F;
+      border-right: 5px solid var(--ochre);
+      border-radius: 14px;
+      padding: 13px 18px;
+      text-align: center;
+    }
+
+    .moral-ribbon-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #9A661B;
+      margin-bottom: 4px;
+    }
+
+    .moral-ribbon-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* Choices Grid */
+    .choices-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .choice-btn {
+      background: #FFFDF8;
+      border: 2px solid #E2D3BC;
+      border-radius: 16px;
+      padding: 13px 16px;
+      text-align: right;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.55;
+      box-shadow: 0 4px 12px rgba(68, 47, 30, 0.06);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--terracotta);
+      background: #FFF7EF;
+      box-shadow: 0 8px 18px rgba(180, 95, 65, 0.14);
+      outline: none;
+    }
+
+    .choice-badge {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--ochre-soft);
+      color: #8C5B12;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Navigation Row */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sage);
+      color: #FFFDF8;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(62, 108, 82, 0.24);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #4F7A61;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(62, 108, 82, 0.3);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFF8EC;
+      color: #9A5039;
+      border: 2px solid #E5BFA8;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #FCEEE6;
+      border-color: var(--terracotta);
+      transform: translateY(-2px);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1.5px solid #E2D4BD;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-subtle:hover {
+      background: #F5ECDC;
+      color: var(--ink);
+    }
+
+    /* Page progress dots inside book footer */
+    .book-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding-bottom: 14px;
+      background: var(--paper);
+    }
+
+    .book-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #E2D5C1;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .book-dot.active {
+      width: 26px;
+      background: var(--terracotta);
+    }
+
+    .book-dot.visited {
+      background: #B9CCB9;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 840px) {
+      .books-grid {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        margin: 0 auto;
+        gap: 20px;
+      }
+      .wood-ledge {
+        max-width: 440px;
+        margin: -4px auto 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 14px 12px 26px;
+      }
+      .scene-container {
+        padding: 10px 10px 0;
+      }
+      .scene-frame {
+        aspect-ratio: 16 / 10;
+      }
+      .story-body {
+        padding: 16px 16px 20px;
+      }
+      .empathy-toggle-btn {
+        bottom: 10px;
+        left: 10px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+      .thought-cloud {
+        font-size: 0.84rem;
+        padding: 9px 13px;
+      }
+      .choices-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- ==================== OPENING SCREEN: BOOKSHELF ==================== -->
+    <section id="shelfView" class="shelf-view" aria-label="رف القصص">
+      <header class="shelf-header">
+        <div class="brand-badge">
+          <span aria-hidden="true">✦</span>
+          <span>كتاب قصصي تفاعلي عن التعاطف والمسؤولية</span>
+        </div>
+        <h1 class="shelf-title">أثر صغير</h1>
+        <p class="shelf-subtitle">
+          اختر قصة من الرف، وعِش لحظة صغيرة في يوم متطوّع… واكتشف كيف يصنع تصرّف واحد فرقاً يمتد لسنوات.
+        </p>
+        <div class="progress-pill" id="shelfProgressPill">
+          <span id="shelfProgressText">٠ من ٣ قصص مقروءة</span>
+          <span class="progress-dots" id="shelfProgressDots" aria-hidden="true">
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </span>
+        </div>
+      </header>
+
+      <div class="bookshelf-stage">
+        <div class="books-grid" id="booksGrid"></div>
+        <div class="wood-ledge" aria-hidden="true"></div>
+      </div>
+
+      <div id="completionBanner" class="completion-banner hidden" role="status">
+        <div class="completion-banner-text">
+          <h3>أتممتَ رحلة «أثر صغير»!</h3>
+          <p>قرأتَ القصص الثلاث… تذكّر دائماً أن الحضور الصادق والتوازن هما أجمل ما يقدمه المتطوّع.</p>
+        </div>
+        <button type="button" class="reset-btn" id="resetProgressBtn">إعادة تصفير الرف</button>
+      </div>
+
+      <p class="shelf-footer-note">
+        يمكنك قراءة القصص بأي ترتيب، وتجربة اختيارات مختلفة لترى كيف يتغيّر المشهد والأثر.
+      </p>
+    </section>
+
+    <!-- ==================== STORYBOOK READER VIEW ==================== -->
+    <section id="readerView" class="reader-view hidden" aria-label="قارئ القصة">
+      <div class="reader-topbar">
+        <button type="button" class="back-shelf-btn" id="backToShelfBtn">
+          <span aria-hidden="true">→</span>
+          <span>رف القصص</span>
+        </button>
+        <div class="reader-story-title" id="readerStoryTitle"></div>
+        <div class="page-counter-wrap" id="pageCounter"></div>
+      </div>
+
+      <article class="book-frame" id="bookFrame">
+        <!-- Top Half: Illustrated SVG Scene -->
+        <div class="scene-container">
+          <div class="scene-frame" id="sceneFrame">
+            <div id="sceneEraBadge" class="scene-era-badge hidden"></div>
+            <div id="sceneSvgMount"></div>
+            <div id="thoughtCloud" class="thought-cloud" role="status" aria-live="polite">
+              <span class="thought-cloud-label" id="thoughtLabel">بيفكر في إيه؟</span>
+              <span id="thoughtText"></span>
+            </div>
+            <button type="button" id="empathyToggleBtn" class="empathy-toggle-btn hidden" aria-pressed="false">
+              <span class="empathy-pulse" aria-hidden="true"></span>
+              <span id="empathyBtnLabel">بيفكر في إيه؟</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Half: Narrative Text & Interactive Controls -->
+        <div class="story-body">
+          <div class="narrative-lines" id="narrativeLines"></div>
+          <div id="moralRibbon" class="moral-ribbon hidden">
+            <span class="moral-ribbon-tag">✦ الأثر الذي يبقى</span>
+            <p class="moral-ribbon-text" id="moralText"></p>
+          </div>
+          <div id="choicesList" class="choices-list hidden"></div>
+          <div id="navActions" class="nav-actions"></div>
+        </div>
+
+        <div class="book-dots" id="bookDots" aria-hidden="true"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       STORAGE & STATE
+       ========================================================================= */
+    const STORAGE_KEY = 'athar_sagheer_completed_v1';
+
+    const state = {
+      view: 'shelf', // 'shelf' | 'reader'
+      storyId: null,
+      pageIndex: 0,
+      branch: null,
+      empathyOpen: false,
+      completed: loadCompleted()
+    };
+
+    function loadCompleted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed));
+      } catch (_) {
+        // Ignore storage restrictions in private contexts
+      }
+    }
+
+    function toArabicDigits(num) {
+      const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return String(num).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    /* =========================================================================
+       CUSTOM INLINE SVG ILLUSTRATION ENGINE (PICTURE BOOK STYLE)
+       Zero external assets — warm storybook palettes, expressive characters
+       ========================================================================= */
+
+    function drawExpression(expr, cx, cy) {
+      // Eyes & eyebrows & mouth around head center (cx, cy), head radius ~24
+      const eyeY = cy - 3;
+      const mouthY = cy + 10;
+      const browY = cy - 11;
+
+      switch (expr) {
+        case 'happy':
+          return `
+            <path d="M ${cx - 11} ${eyeY} Q ${cx - 7} ${eyeY - 5} ${cx - 3} ${eyeY}" fill="none" stroke="#3A2A22" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M ${cx + 3} ${eyeY} Q ${cx + 7} ${eyeY - 5} ${cx + 11} ${eyeY}" fill="none" stroke="#3A2A22" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="${cx - 13}" cy="${cy + 5}" r="4" fill="#F09A86" opacity="0.5"/>
+            <circle cx="${cx + 13}" cy="${cy + 5}" r="4" fill="#F09A86" opacity="0.5"/>
+            <path d="M ${cx - 7} ${mouthY - 1} Q ${cx} ${mouthY + 7} ${cx + 7} ${mouthY - 1}" fill="none" stroke="#3A2A22" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        case 'hopeful':
+          return `
+            <circle cx="${cx - 7}" cy="${eyeY}" r="2.7" fill="#3A2A22"/>
+            <circle cx="${cx + 7}" cy="${eyeY}" r="2.7" fill="#3A2A22"/>
+            <circle cx="${cx - 6}" cy="${eyeY - 1}" r="1" fill="#FFF"/>
+            <circle cx="${cx + 8}" cy="${eyeY - 1}" r="1" fill="#FFF"/>
+            <path d="M ${cx - 11} ${browY} Q ${cx - 7} ${browY - 3} ${cx - 3} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx + 3} ${browY} Q ${cx + 7} ${browY - 3} ${cx + 11} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx - 5} ${mouthY} Q ${cx} ${mouthY + 5} ${cx + 5} ${mouthY}" fill="none" stroke="#3A2A22" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        case 'shy':
+          return `
+            <circle cx="${cx - 7}" cy="${eyeY + 1}" r="2.4" fill="#3A2A22"/>
+            <circle cx="${cx + 7}" cy="${eyeY + 1}" r="2.4" fill="#3A2A22"/>
+            <path d="M ${cx - 11} ${browY + 2} L ${cx - 4} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${browY} L ${cx + 11} ${browY + 2}" fill="none" stroke="#3A2A22" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="${cx - 12}" cy="${cy + 5}" r="3.5" fill="#EA9B89" opacity="0.45"/>
+            <circle cx="${cx + 12}" cy="${cy + 5}" r="3.5" fill="#EA9B89" opacity="0.45"/>
+            <path d="M ${cx - 4} ${mouthY + 1} Q ${cx} ${mouthY - 1} ${cx + 4} ${mouthY + 1}" fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/>
+          `;
+        case 'sad':
+          return `
+            <path d="M ${cx - 10} ${eyeY + 1} Q ${cx - 7} ${eyeY + 4} ${cx - 4} ${eyeY + 1}" fill="none" stroke="#3A2A22" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${eyeY + 1} Q ${cx + 7} ${eyeY + 4} ${cx + 10} ${eyeY + 1}" fill="none" stroke="#3A2A22" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M ${cx - 11} ${browY + 3} L ${cx - 4} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${browY} L ${cx + 11} ${browY + 3}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx - 5} ${mouthY + 4} Q ${cx} ${mouthY - 2} ${cx + 5} ${mouthY + 4}" fill="none" stroke="#3A2A22" stroke-width="2.1" stroke-linecap="round"/>
+          `;
+        case 'tired':
+          return `
+            <path d="M ${cx - 11} ${eyeY + 1} L ${cx - 4} ${eyeY + 2}" fill="none" stroke="#3A2A22" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${eyeY + 2} L ${cx + 11} ${eyeY + 1}" fill="none" stroke="#3A2A22" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M ${cx - 10} ${eyeY + 5} Q ${cx - 7} ${eyeY + 7} ${cx - 4} ${eyeY + 5}" fill="none" stroke="#7A6A82" stroke-width="1.6" opacity="0.65"/>
+            <path d="M ${cx + 4} ${eyeY + 5} Q ${cx + 7} ${eyeY + 7} ${cx + 10} ${eyeY + 5}" fill="none" stroke="#7A6A82" stroke-width="1.6" opacity="0.65"/>
+            <path d="M ${cx - 5} ${mouthY + 3} Q ${cx} ${mouthY} ${cx + 5} ${mouthY + 3}" fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/>
+          `;
+        case 'distracted':
+          return `
+            <circle cx="${cx - 5}" cy="${eyeY + 2}" r="2.3" fill="#3A2A22"/>
+            <circle cx="${cx + 9}" cy="${eyeY + 2}" r="2.3" fill="#3A2A22"/>
+            <path d="M ${cx - 10} ${browY + 1} L ${cx - 3} ${browY + 1}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${browY + 1} L ${cx + 11} ${browY + 1}" fill="none" stroke="#3A2A22" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M ${cx - 4} ${mouthY + 1} L ${cx + 4} ${mouthY + 1}" fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"/>
+          `;
+        case 'calm':
+        default:
+          return `
+            <circle cx="${cx - 7}" cy="${eyeY}" r="2.4" fill="#3A2A22"/>
+            <circle cx="${cx + 7}" cy="${eyeY}" r="2.4" fill="#3A2A22"/>
+            <path d="M ${cx - 10} ${browY} Q ${cx - 7} ${browY - 2} ${cx - 4} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M ${cx + 4} ${browY} Q ${cx + 7} ${browY - 2} ${cx + 10} ${browY}" fill="none" stroke="#3A2A22" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M ${cx - 6} ${mouthY} Q ${cx} ${mouthY + 5} ${cx + 6} ${mouthY}" fill="none" stroke="#3A2A22" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+      }
+    }
+
+    function drawHair(style, hairColor, cx, cy) {
+      switch (style) {
+        case 'boy-curly':
+          return `
+            <path d="M ${cx - 24} ${cy - 4} C ${cx - 26} ${cy - 28}, ${cx + 26} ${cy - 28}, ${cx + 24} ${cy - 4}
+                     C ${cx + 18} ${cy - 14}, ${cx + 8} ${cy - 18}, ${cx} ${cy - 14}
+                     C ${cx - 9} ${cy - 18}, ${cx - 18} ${cy - 14}, ${cx - 24} ${cy - 4} Z" fill="${hairColor}"/>
+            <circle cx="${cx - 14}" cy="${cy - 19}" r="7" fill="${hairColor}"/>
+            <circle cx="${cx}" cy="${cy - 23}" r="8" fill="${hairColor}"/>
+            <circle cx="${cx + 14}" cy="${cy - 18}" r="7" fill="${hairColor}"/>
+          `;
+        case 'hijab':
+          return `
+            <path d="M ${cx - 29} ${cy + 2} C ${cx - 32} ${cy - 31}, ${cx + 32} ${cy - 31}, ${cx + 29} ${cy + 2}
+                     C ${cx + 30} ${cy + 24}, ${cx + 20} ${cy + 36}, ${cx} ${cy + 36}
+                     C ${cx - 20} ${cy + 36}, ${cx - 30} ${cy + 24}, ${cx - 29} ${cy + 2} Z" fill="${hairColor}"/>
+            <ellipse cx="${cx}" cy="${cy + 2}" rx="20" ry="21" fill="#F2C8A5"/>
+          `;
+        case 'girl-braids':
+          return `
+            <circle cx="${cx - 24}" cy="${cy + 14}" r="8" fill="${hairColor}"/>
+            <circle cx="${cx + 24}" cy="${cy + 14}" r="8" fill="${hairColor}"/>
+            <path d="M ${cx - 25} ${cy + 2} C ${cx - 27} ${cy - 30}, ${cx + 27} ${cy - 30}, ${cx + 25} ${cy + 2}
+                     Q ${cx + 14} ${cy - 14} ${cx} ${cy - 12}
+                     Q ${cx - 14} ${cy - 14} ${cx - 25} ${cy + 2} Z" fill="${hairColor}"/>
+          `;
+        case 'short-neat':
+        default:
+          return `
+            <path d="M ${cx - 24} ${cy - 4} C ${cx - 26} ${cy - 29}, ${cx + 26} ${cy - 29}, ${cx + 24} ${cy - 4}
+                     Q ${cx + 10} ${cy - 16} ${cx - 4} ${cy - 13}
+                     Q ${cx - 16} ${cy - 14} ${cx - 24} ${cy - 4} Z" fill="${hairColor}"/>
+          `;
+      }
+    }
+
+    function drawCharacter(opts) {
+      const {
+        x = 400,
+        y = 240,
+        scale = 1,
+        flip = false,
+        skin = '#F2C8A5',
+        hair = '#3D2B22',
+        hairStyle = 'short-neat',
+        shirt = '#E8D7C3',
+        vest = null,
+        pants = '#4A5B6C',
+        expr = 'calm',
+        posture = 'standing', // standing | sitting | kneeling | slumped | leaning
+        glasses = false,
+        prop = null
+      } = opts;
+
+      const flipStr = flip ? 'scale(-1, 1)' : '';
+      const headOffsetY = posture === 'slumped' ? 14 : posture === 'kneeling' ? 28 : posture === 'sitting' ? 12 : 0;
+      const headOffsetX = posture === 'slumped' ? 8 : posture === 'leaning' ? 10 : 0;
+      const torsoTop = -44 + headOffsetY;
+      const torsoHeight = posture === 'sitting' ? 56 : posture === 'kneeling' ? 54 : 68;
+      const headY = torsoTop - 28;
+      const headX = headOffsetX;
+
+      let legsSvg = '';
+      if (posture === 'sitting') {
+        legsSvg = `
+          <path d="M -18 ${torsoTop + torsoHeight - 6} L 18 ${torsoTop + torsoHeight - 6} L 28 ${torsoTop + torsoHeight + 24} L 12 ${torsoTop + torsoHeight + 26} L 4 ${torsoTop + torsoHeight + 6} L -16 ${torsoTop + torsoHeight + 26} L -28 ${torsoTop + torsoHeight + 22} Z" fill="${pants}"/>
+          <ellipse cx="22" cy="${torsoTop + torsoHeight + 28}" rx="10" ry="5" fill="#46352B"/>
+          <ellipse cx="-20" cy="${torsoTop + torsoHeight + 27}" rx="10" ry="5" fill="#46352B"/>
+        `;
+      } else if (posture === 'kneeling') {
+        legsSvg = `
+          <path d="M -20 ${torsoTop + torsoHeight - 6} L 20 ${torsoTop + torsoHeight - 6} L 24 ${torsoTop + torsoHeight + 22} L -28 ${torsoTop + torsoHeight + 22} Z" fill="${pants}"/>
+          <ellipse cx="-24" cy="${torsoTop + torsoHeight + 22}" rx="10" ry="5" fill="#46352B"/>
+          <ellipse cx="20" cy="${torsoTop + torsoHeight + 22}" rx="10" ry="5" fill="#46352B"/>
+        `;
+      } else {
+        legsSvg = `
+          <rect x="-18" y="${torsoTop + torsoHeight - 6}" width="14" height="46" rx="7" fill="${pants}"/>
+          <rect x="4" y="${torsoTop + torsoHeight - 6}" width="14" height="46" rx="7" fill="${pants}"/>
+          <ellipse cx="-11" cy="${torsoTop + torsoHeight + 42}" rx="11" ry="5.5" fill="#46352B"/>
+          <ellipse cx="12" cy="${torsoTop + torsoHeight + 42}" rx="11" ry="5.5" fill="#46352B"/>
+        `;
+      }
+
+      let propSvg = '';
+      if (prop === 'phone') {
+        propSvg = `
+          <g transform="translate(26, ${torsoTop + 14})">
+            <rect x="0" y="0" width="15" height="24" rx="3" fill="#2F3B47"/>
+            <rect x="2" y="3" width="11" height="17" rx="1.5" fill="#9BD0F5"/>
+            <circle cx="7.5" cy="11" r="14" fill="#9BD0F5" opacity="0.22"/>
+          </g>
+        `;
+      } else if (prop === 'notebook') {
+        propSvg = `
+          <g transform="translate(14, ${torsoTop + 20}) rotate(-8)">
+            <rect x="0" y="0" width="22" height="28" rx="3" fill="#F0B85A" stroke="#C0852C" stroke-width="1.5"/>
+            <line x1="5" y1="7" x2="17" y2="7" stroke="#FFFBF3" stroke-width="2" stroke-linecap="round"/>
+            <line x1="5" y1="13" x2="15" y2="13" stroke="#FFFBF3" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="11" cy="21" r="3" fill="#D36B52"/>
+          </g>
+        `;
+      } else if (prop === 'clipboard') {
+        propSvg = `
+          <g transform="translate(-34, ${torsoTop + 16}) rotate(8)">
+            <rect x="0" y="0" width="20" height="26" rx="3" fill="#B58456"/>
+            <rect x="3" y="4" width="14" height="19" rx="1" fill="#FFFDF8"/>
+            <rect x="6" y="-2" width="8" height="4" rx="1.5" fill="#7D8C99"/>
+          </g>
+        `;
+      } else if (prop === 'books') {
+        propSvg = `
+          <g transform="translate(16, ${torsoTop + 10})">
+            <rect x="0" y="18" width="28" height="8" rx="2" fill="#D36B52"/>
+            <rect x="-2" y="10" width="28" height="8" rx="2" fill="#5E8C71"/>
+            <rect x="2" y="2" width="26" height="8" rx="2" fill="#E5A94C"/>
+          </g>
+        `;
+      } else if (prop === 'tea') {
+        propSvg = `
+          <g transform="translate(22, ${torsoTop + 20})">
+            <rect x="0" y="4" width="15" height="15" rx="4" fill="#FFFBF3" stroke="#C98A5B" stroke-width="1.8"/>
+            <path d="M 4 0 Q 6 -5 4 -9" fill="none" stroke="#FFFBF3" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+            <path d="M 10 0 Q 12 -5 10 -9" fill="none" stroke="#FFFBF3" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+          </g>
+        `;
+      } else if (prop === 'folder') {
+        propSvg = `
+          <g transform="translate(14, ${torsoTop + 22}) rotate(6)">
+            <rect x="0" y="0" width="26" height="20" rx="3" fill="#C9A87C" stroke="#9B7A50" stroke-width="1.5"/>
+            <rect x="3" y="4" width="20" height="12" rx="1" fill="#FFFDF8"/>
+          </g>
+        `;
+      } else if (prop === 'pencil') {
+        propSvg = `
+          <g transform="translate(22, ${torsoTop + 18}) rotate(-30)">
+            <rect x="0" y="0" width="22" height="5" rx="2" fill="#E5A94C"/>
+            <polygon points="22,0 28,2.5 22,5" fill="#F2C8A5"/>
+            <polygon points="26,1.6 28,2.5 26,3.4" fill="#D36B52"/>
+          </g>
+        `;
+      }
+
+      const glassesSvg = glasses ? `
+        <g stroke="#4B3B33" stroke-width="1.8" fill="rgba(255,255,255,0.22)">
+          <circle cx="${headX - 8}" cy="${headY - 3}" r="6.5"/>
+          <circle cx="${headX + 8}" cy="${headY - 3}" r="6.5"/>
+          <line x1="${headX - 1.5}" y1="${headY - 3}" x2="${headX + 1.5}" y2="${headY - 3}"/>
+        </g>
+      ` : '';
+
+      const vestSvg = vest ? `
+        <path d="M -23 ${torsoTop + 4} L -7 ${torsoTop + 4} L -5 ${torsoTop + torsoHeight - 4} L -23 ${torsoTop + torsoHeight - 4} Z" fill="${vest}"/>
+        <path d="M 7 ${torsoTop + 4} L 23 ${torsoTop + 4} L 23 ${torsoTop + torsoHeight - 4} L 5 ${torsoTop + torsoHeight - 4} Z" fill="${vest}"/>
+        <circle cx="15" cy="${torsoTop + 20}" r="4" fill="#FFFBF3" opacity="0.85"/>
+      ` : '';
+
+      return `
+        <g transform="translate(${x}, ${y}) scale(${scale}) ${flipStr}">
+          <!-- Soft ground shadow -->
+          <ellipse cx="0" cy="${posture === 'sitting' ? torsoTop + torsoHeight + 30 : posture === 'kneeling' ? torsoTop + torsoHeight + 24 : torsoTop + torsoHeight + 44}" rx="34" ry="8" fill="rgba(56, 43, 36, 0.14)"/>
+          ${legsSvg}
+          <!-- Torso -->
+          <rect x="-24" y="${torsoTop}" width="48" height="${torsoHeight}" rx="20" fill="${shirt}"/>
+          ${vestSvg}
+          <!-- Arms -->
+          <path d="M -22 ${torsoTop + 12} Q -34 ${torsoTop + 28} -20 ${torsoTop + 42}" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 22 ${torsoTop + 12} Q 34 ${torsoTop + 26} 22 ${torsoTop + 38}" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/>
+          <!-- Neck -->
+          <rect x="-6" y="${headY + 18}" width="12" height="12" rx="4" fill="${skin}"/>
+          <!-- Head -->
+          ${hairStyle === 'hijab' ? drawHair('hijab', hair, headX, headY) : `
+            <circle cx="${headX}" cy="${headY}" r="23" fill="${skin}"/>
+            ${drawHair(hairStyle, hair, headX, headY)}
+          `}
+          ${drawExpression(expr, headX, headY)}
+          ${glassesSvg}
+          ${propSvg}
+        </g>
+      `;
+    }
+
+    /* ==================== SCENE BUILDERS ==================== */
+
+    function renderSceneSvg(sceneKey) {
+      switch (sceneKey) {
+        /* ---------- STORY 1 SCENES ---------- */
+        case 's1_p1':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="قاعة المركز المجتمعي">
+              <defs>
+                <linearGradient id="s1bg1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FBF1E1"/>
+                  <stop offset="100%" stop-color="#EFE0C9"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1bg1)"/>
+              <rect y="272" width="800" height="88" fill="#DFC7A7"/>
+              <!-- Arched window -->
+              <path d="M 330 220 L 330 95 A 70 70 0 0 1 470 95 L 470 220 Z" fill="#DDF0F5" stroke="#C9B08E" stroke-width="6"/>
+              <line x1="400" y1="25" x2="400" y2="220" stroke="#C9B08E" stroke-width="4"/>
+              <line x1="330" y1="130" x2="470" y2="130" stroke="#C9B08E" stroke-width="4"/>
+              <!-- Doorway on right where shy child stands -->
+              <rect x="615" y="75" width="118" height="197" rx="8" fill="#C9A882" stroke="#A68259" stroke-width="4"/>
+              <rect x="627" y="87" width="94" height="185" rx="4" fill="#E6D2B5"/>
+              <!-- Festive bunting -->
+              <path d="M 0 38 Q 200 86 400 44 Q 600 88 800 36" fill="none" stroke="#A98B68" stroke-width="2.5"/>
+              <polygon points="80,53 102,57 88,78" fill="#E5A94C"/>
+              <polygon points="150,62 174,64 160,86" fill="#D36B52"/>
+              <polygon points="230,61 254,58 244,82" fill="#5E8C71"/>
+              <polygon points="510,60 534,63 520,85" fill="#E5A94C"/>
+              <polygon points="590,63 614,60 603,84" fill="#6B8CA6"/>
+              <!-- Distant happy kids silhouettes -->
+              <g opacity="0.52">
+                <circle cx="145" cy="212" r="14" fill="#E8B892"/>
+                <rect x="131" y="228" width="28" height="44" rx="10" fill="#E5A94C"/>
+                <circle cx="205" cy="216" r="13" fill="#E8B892"/>
+                <rect x="192" y="231" width="26" height="41" rx="10" fill="#D36B52"/>
+              </g>
+              <!-- Volunteer Karim glued to phone -->
+              ${drawCharacter({ x: 355, y: 215, scale: 1.02, shirt: '#F7EFE2', vest: '#5E8C71', pants: '#465869', expr: 'distracted', prop: 'phone' })}
+              <!-- Shy child Youssef near doorway -->
+              ${drawCharacter({ x: 642, y: 238, scale: 0.78, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'shy', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's1_p2':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="لحظة اقتراب الطفل من المتطوع">
+              <defs>
+                <linearGradient id="s1bg2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FAF0DF"/>
+                  <stop offset="100%" stop-color="#ECE0CD"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1bg2)"/>
+              <rect y="274" width="800" height="86" fill="#DEC8AA"/>
+              <!-- Soft notice board -->
+              <rect x="82" y="64" width="160" height="110" rx="10" fill="#C9A070" stroke="#A67E50" stroke-width="4"/>
+              <rect x="98" y="80" width="42" height="34" rx="3" fill="#FFFBF3"/>
+              <rect x="150" y="84" width="44" height="36" rx="3" fill="#FCE6B8"/>
+              <rect x="122" y="124" width="54" height="34" rx="3" fill="#E3F0E7"/>
+              <!-- Phone buzz lines -->
+              <g transform="translate(362, 160)" stroke="#5282A8" stroke-width="2.2" fill="none" stroke-linecap="round">
+                <path d="M 0 0 Q 8 -8 16 0"/>
+                <path d="M 4 -8 Q 12 -16 20 -8"/>
+              </g>
+              <!-- Volunteer Karim -->
+              ${drawCharacter({ x: 325, y: 215, scale: 1.08, shirt: '#F7EFE2', vest: '#5E8C71', pants: '#465869', expr: 'distracted', prop: 'phone' })}
+              <!-- Youssef taking brave step forward -->
+              ${drawCharacter({ x: 515, y: 238, scale: 0.82, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'hopeful', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's1_p3_neglect':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الطفل يشعر بالتجاهل">
+              <defs>
+                <linearGradient id="s1dim" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#CFD8E2"/>
+                  <stop offset="100%" stop-color="#B6C3D0"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1dim)"/>
+              <rect y="274" width="800" height="86" fill="#9AAAB9"/>
+              <!-- Cool phone glow -->
+              <circle cx="290" cy="185" r="76" fill="#9FD3F8" opacity="0.22"/>
+              <!-- Volunteer walking away -->
+              ${drawCharacter({ x: 255, y: 215, scale: 1.02, flip: true, shirt: '#E5EBF0', vest: '#56786A', pants: '#3E4C59', expr: 'distracted', prop: 'phone' })}
+              <!-- Youssef slumped and alone -->
+              ${drawCharacter({ x: 575, y: 238, scale: 0.8, flip: true, hairStyle: 'boy-curly', shirt: '#6C8496', pants: '#4A5866', expr: 'sad', posture: 'slumped', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's1_p3_present':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="المتطوع ينزل لمستوى الطفل ويبتسم له">
+              <defs>
+                <radialGradient id="s1warm" cx="50%" cy="45%" r="65%">
+                  <stop offset="0%" stop-color="#FFF4D4"/>
+                  <stop offset="100%" stop-color="#F6DFC0"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1warm)"/>
+              <rect y="274" width="800" height="86" fill="#E3C499"/>
+              <!-- Warm sparkles -->
+              <circle cx="430" cy="120" r="5" fill="#E5A94C" opacity="0.75"/>
+              <circle cx="470" cy="95" r="3.5" fill="#D36B52" opacity="0.7"/>
+              <circle cx="385" cy="100" r="4" fill="#5E8C71" opacity="0.65"/>
+              <!-- Karim kneeling warmly -->
+              ${drawCharacter({ x: 350, y: 222, scale: 1.04, shirt: '#FFF8EE', vest: '#5E8C71', pants: '#465869', expr: 'happy', posture: 'kneeling' })}
+              <!-- Youssef smiling brightly -->
+              ${drawCharacter({ x: 485, y: 238, scale: 0.82, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'happy', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's1_p4_neglect':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الطفل يجلس وحيداً قرب الباب">
+              <defs>
+                <linearGradient id="s1p4d" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#F3E2C6"/>
+                  <stop offset="55%" stop-color="#CBD5DF"/>
+                  <stop offset="100%" stop-color="#B0BDCB"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1p4d)"/>
+              <rect y="274" width="800" height="86" fill="#A6B2BE"/>
+              <!-- Wooden bench by exit -->
+              <rect x="520" y="232" width="175" height="14" rx="5" fill="#9A7E62"/>
+              <rect x="536" y="246" width="12" height="44" fill="#7D644B"/>
+              <rect x="668" y="246" width="12" height="44" fill="#7D644B"/>
+              <!-- Karim checking clipboard in distance -->
+              ${drawCharacter({ x: 180, y: 218, scale: 0.9, shirt: '#F7EFE2', vest: '#5E8C71', pants: '#465869', expr: 'calm', prop: 'clipboard' })}
+              <!-- Youssef sitting alone on bench -->
+              ${drawCharacter({ x: 608, y: 215, scale: 0.8, flip: true, hairStyle: 'boy-curly', shirt: '#6C8496', pants: '#4A5866', expr: 'sad', posture: 'sitting' })}
+            </svg>
+          `;
+
+        case 's1_p4_present':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الطفل يشارك في الرسم مع الأطفال">
+              <defs>
+                <linearGradient id="s1p4w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF5DF"/>
+                  <stop offset="100%" stop-color="#F5DFC0"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1p4w)"/>
+              <rect y="274" width="800" height="86" fill="#E3C499"/>
+              <!-- Art table -->
+              <rect x="275" y="228" width="260" height="16" rx="6" fill="#C48F5C"/>
+              <rect x="295" y="244" width="14" height="50" fill="#9F6E42"/>
+              <rect x="500" y="244" width="14" height="50" fill="#9F6E42"/>
+              <!-- Drawing sheets on table -->
+              <rect x="330" y="218" width="60" height="10" rx="2" fill="#FFFDF8"/>
+              <rect x="415" y="218" width="60" height="10" rx="2" fill="#FFFDF8"/>
+              <!-- Another child -->
+              ${drawCharacter({ x: 335, y: 204, scale: 0.78, hairStyle: 'girl-braids', shirt: '#E5A94C', pants: '#6A584D', expr: 'happy' })}
+              <!-- Youssef happily drawing -->
+              ${drawCharacter({ x: 460, y: 204, scale: 0.8, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'happy', prop: 'pencil' })}
+              <!-- Karim smiling warmly nearby -->
+              ${drawCharacter({ x: 640, y: 215, scale: 0.98, flip: true, shirt: '#FFF8EE', vest: '#5E8C71', pants: '#465869', expr: 'happy' })}
+            </svg>
+          `;
+
+        case 's1_p5_neglect':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نجمة ورقية منسية على المقعد">
+              <defs>
+                <linearGradient id="s1p5d" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E7C8B5"/>
+                  <stop offset="55%" stop-color="#D4B8AE"/>
+                  <stop offset="100%" stop-color="#A89FA8"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1p5d)"/>
+              <rect y="274" width="800" height="86" fill="#9C8D8A"/>
+              <!-- Empty bench -->
+              <rect x="470" y="232" width="210" height="16" rx="5" fill="#8C6E54"/>
+              <rect x="490" y="248" width="14" height="44" fill="#6F5540"/>
+              <rect x="646" y="248" width="14" height="44" fill="#6F5540"/>
+              <!-- Small folded paper star left behind -->
+              <polygon points="575,204 581,217 595,218 584,227 587,240 575,233 563,240 566,227 555,218 569,217" fill="#FFF8E2" stroke="#D9A84E" stroke-width="1.8"/>
+              <!-- Karim noticing too late -->
+              ${drawCharacter({ x: 340, y: 215, scale: 1.02, shirt: '#F2E7DB', vest: '#557B66', pants: '#465869', expr: 'sad', posture: 'slumped' })}
+            </svg>
+          `;
+
+        case 's1_p5_present':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الطفل يلوّح بفرح عند البوابة">
+              <defs>
+                <linearGradient id="s1p5w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FCE0B3"/>
+                  <stop offset="100%" stop-color="#F6C596"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1p5w)"/>
+              <circle cx="640" cy="95" r="46" fill="#FFF3C4" opacity="0.85"/>
+              <rect y="274" width="800" height="86" fill="#D9B184"/>
+              <!-- Karim waving -->
+              ${drawCharacter({ x: 260, y: 215, scale: 1.02, shirt: '#FFF8EE', vest: '#5E8C71', pants: '#465869', expr: 'happy' })}
+              <!-- Youssef smiling holding artwork -->
+              ${drawCharacter({ x: 520, y: 235, scale: 0.84, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'happy', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's1_p6_neglect':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بعد سنة: الطفل يمر من بعيد">
+              <defs>
+                <linearGradient id="s1y1d" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C8D6E3"/>
+                  <stop offset="100%" stop-color="#E5E1D8"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1y1d)"/>
+              <rect y="266" width="800" height="94" fill="#C4BCB0"/>
+              <!-- Community center far in background -->
+              <rect x="95" y="128" width="230" height="138" rx="8" fill="#EFE4D2" stroke="#BFA98B" stroke-width="3"/>
+              <polygon points="82,130 210,72 338,130" fill="#D3856C"/>
+              <rect x="182" y="186" width="56" height="80" rx="6" fill="#A67E53"/>
+              <!-- Youssef walking past across the street -->
+              ${drawCharacter({ x: 585, y: 222, scale: 0.9, flip: true, hairStyle: 'boy-curly', shirt: '#6C8496', pants: '#4A5866', expr: 'sad', posture: 'slumped' })}
+            </svg>
+          `;
+
+        case 's1_p6_present':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بعد سنة: يوسف يستقبل طفلاً جديداً بابتسامة">
+              <defs>
+                <linearGradient id="s1y1w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF0C9"/>
+                  <stop offset="100%" stop-color="#F7DFC2"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s1y1w)"/>
+              <rect y="274" width="800" height="86" fill="#E0BE91"/>
+              <!-- Warm doorway -->
+              <rect x="590" y="75" width="120" height="199" rx="8" fill="#C9A276" stroke="#A67E53" stroke-width="4"/>
+              <rect x="602" y="87" width="96" height="187" rx="4" fill="#FFF3D8"/>
+              <!-- Ripple circles -->
+              <circle cx="430" cy="180" r="100" fill="none" stroke="#E5A94C" stroke-width="2" opacity="0.35"/>
+              <circle cx="430" cy="180" r="145" fill="none" stroke="#E5A94C" stroke-width="1.6" opacity="0.22"/>
+              <!-- Youssef (now a year older) welcoming a new shy kid -->
+              ${drawCharacter({ x: 380, y: 222, scale: 0.9, hairStyle: 'boy-curly', shirt: '#5E8C71', pants: '#4A5866', expr: 'happy', prop: 'pencil' })}
+              ${drawCharacter({ x: 530, y: 242, scale: 0.74, flip: true, hairStyle: 'girl-braids', shirt: '#D98672', pants: '#586774', expr: 'hopeful' })}
+            </svg>
+          `;
+
+        /* ---------- STORY 2 SCENES ---------- */
+        case 's2_p1':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="سلمى تعد مريم بكل المساعدة">
+              <defs>
+                <linearGradient id="s2bg1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDF2E2"/>
+                  <stop offset="100%" stop-color="#F1DFC6"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2bg1)"/>
+              <rect y="274" width="800" height="86" fill="#DEC4A4"/>
+              <!-- Study desk -->
+              <rect x="420" y="226" width="230" height="14" rx="5" fill="#B58355"/>
+              <rect x="440" y="240" width="14" height="50" fill="#8E633D"/>
+              <rect x="615" y="240" width="14" height="50" fill="#8E633D"/>
+              <!-- Glowing candle on desk -->
+              <rect x="465" y="194" width="14" height="32" rx="3" fill="#FFF9EC" stroke="#D9B786" stroke-width="1.5"/>
+              <path d="M 472 174 Q 480 186 472 194 Q 464 186 472 174 Z" fill="#F2AE3D"/>
+              <circle cx="472" cy="184" r="24" fill="#F7C96B" opacity="0.24"/>
+              <!-- Salma energetic with stack of books -->
+              ${drawCharacter({ x: 270, y: 215, scale: 1.02, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF7EC', vest: '#D36B52', pants: '#4A5563', glasses: true, expr: 'happy', prop: 'books' })}
+              <!-- Mariam hopeful at desk -->
+              ${drawCharacter({ x: 550, y: 206, scale: 0.86, flip: true, hairStyle: 'girl-braids', shirt: '#7A96B0', pants: '#4B5763', expr: 'hopeful', posture: 'sitting' })}
+            </svg>
+          `;
+
+        case 's2_p2':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="سلمى مرهقة في منتصف الليل">
+              <defs>
+                <linearGradient id="s2night" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#354459"/>
+                  <stop offset="100%" stop-color="#536278"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2night)"/>
+              <rect y="274" width="800" height="86" fill="#465263"/>
+              <!-- Night window with moon -->
+              <rect x="570" y="50" width="130" height="130" rx="10" fill="#233042" stroke="#7A8A9E" stroke-width="5"/>
+              <circle cx="655" cy="90" r="18" fill="#F7E4A6"/>
+              <circle cx="647" cy="86" r="15" fill="#233042"/>
+              <!-- Wall clock showing 2:00 AM -->
+              <circle cx="155" cy="98" r="34" fill="#FBF3E4" stroke="#9B7E5C" stroke-width="4"/>
+              <line x1="155" y1="98" x2="155" y2="75" stroke="#3A2D28" stroke-width="3" stroke-linecap="round"/>
+              <line x1="155" y1="98" x2="171" y2="88" stroke="#D36B52" stroke-width="3" stroke-linecap="round"/>
+              <!-- Desk with high book piles and half-melted candle -->
+              <rect x="230" y="226" width="320" height="16" rx="5" fill="#8C6747"/>
+              <rect x="255" y="182" width="44" height="44" rx="3" fill="#C9735B"/>
+              <rect x="470" y="196" width="42" height="30" rx="3" fill="#6D947C"/>
+              <!-- Candle burning low -->
+              <rect x="422" y="206" width="14" height="20" rx="3" fill="#FFF8E8"/>
+              <path d="M 429 190 Q 435 200 429 206 Q 423 200 429 190 Z" fill="#F2AE3D"/>
+              <circle cx="429" cy="198" r="32" fill="#F7C96B" opacity="0.18"/>
+              <!-- Exhausted Salma -->
+              ${drawCharacter({ x: 355, y: 204, scale: 1.0, hairStyle: 'hijab', hair: '#8D4E40', shirt: '#EDE4D8', vest: '#BA5E49', pants: '#3E4854', glasses: true, expr: 'tired', posture: 'slumped', prop: 'phone' })}
+            </svg>
+          `;
+
+        case 's2_p3_burnout':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الشمعة تنطفئ ومريم تنتظر وحدها">
+              <defs>
+                <linearGradient id="s2split" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#3C4657"/>
+                  <stop offset="49%" stop-color="#3C4657"/>
+                  <stop offset="51%" stop-color="#D7DFE7"/>
+                  <stop offset="100%" stop-color="#C2CDD8"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2split)"/>
+              <line x1="400" y1="0" x2="400" y2="360" stroke="#FFFBF3" stroke-width="5"/>
+              <rect y="274" width="800" height="86" fill="rgba(40,48,60,0.22)"/>
+              <!-- Left side: extinguished candle & Salma collapsed -->
+              <rect x="295" y="236" width="16" height="10" rx="3" fill="#EDE4D5"/>
+              <path d="M 303 234 Q 297 218 306 204 Q 312 192 302 180" fill="none" stroke="#C5CFD9" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+              ${drawCharacter({ x: 185, y: 222, scale: 0.94, hairStyle: 'hijab', hair: '#7D483C', shirt: '#D7D0C7', vest: '#9A5243', pants: '#343D48', glasses: true, expr: 'tired', posture: 'slumped' })}
+              <!-- Right side: Mariam waiting alone at empty table -->
+              <rect x="495" y="230" width="210" height="14" rx="5" fill="#9E8268"/>
+              ${drawCharacter({ x: 615, y: 210, scale: 0.86, flip: true, hairStyle: 'girl-braids', shirt: '#6C849A', pants: '#4A5763', expr: 'sad', posture: 'sitting' })}
+            </svg>
+          `;
+
+        case 's2_p3_balanced':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="سلمى تصل مرتاحة في الصباح">
+              <defs>
+                <linearGradient id="s2morn" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF5DC"/>
+                  <stop offset="100%" stop-color="#F6E3C6"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2morn)"/>
+              <rect y="274" width="800" height="86" fill="#E3C79E"/>
+              <!-- Sunlit window -->
+              <rect x="330" y="42" width="140" height="110" rx="12" fill="#DDF2FA" stroke="#D1B28B" stroke-width="5"/>
+              <circle cx="430" cy="80" r="22" fill="#FFE69A"/>
+              <!-- Study desk -->
+              <rect x="260" y="226" width="290" height="14" rx="5" fill="#BA885A"/>
+              <!-- Steady warm lamp -->
+              <rect x="398" y="192" width="14" height="34" rx="3" fill="#FFF9EC" stroke="#D9B786" stroke-width="1.5"/>
+              <path d="M 405 170 Q 414 184 405 192 Q 396 184 405 170 Z" fill="#F2AE3D"/>
+              <circle cx="405" cy="182" r="34" fill="#FFE08C" opacity="0.35"/>
+              ${drawCharacter({ x: 300, y: 206, scale: 0.98, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF8EE', vest: '#5E8C71', pants: '#4A5563', glasses: true, expr: 'calm', posture: 'sitting' })}
+              ${drawCharacter({ x: 515, y: 206, scale: 0.86, flip: true, hairStyle: 'girl-braids', shirt: '#7A96B0', pants: '#4B5763', expr: 'happy', posture: 'sitting' })}
+            </svg>
+          `;
+
+        case 's2_p4_burnout':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="كرسي فارغ قبل الامتحان">
+              <defs>
+                <linearGradient id="s2p4d" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#CFD8E2"/>
+                  <stop offset="100%" stop-color="#B8C4D0"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2p4d)"/>
+              <rect y="274" width="800" height="86" fill="#9EABB8"/>
+              <!-- Empty chair across table -->
+              <rect x="215" y="195" width="12" height="90" rx="4" fill="#7D6A5A"/>
+              <rect x="215" y="238" width="66" height="12" rx="4" fill="#8F7A68"/>
+              <rect x="268" y="238" width="12" height="48" rx="4" fill="#7D6A5A"/>
+              <!-- Table -->
+              <rect x="315" y="226" width="235" height="14" rx="5" fill="#9C846E"/>
+              <!-- Closed textbook -->
+              <rect x="445" y="214" width="52" height="12" rx="3" fill="#6F8599"/>
+              ${drawCharacter({ x: 575, y: 208, scale: 0.86, flip: true, hairStyle: 'girl-braids', shirt: '#6C849A', pants: '#4A5763', expr: 'sad', posture: 'sitting' })}
+            </svg>
+          `;
+
+        case 's2_p4_balanced':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مريم تحل المسألة بنفسها بفرح">
+              <defs>
+                <linearGradient id="s2p4w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF5DF"/>
+                  <stop offset="100%" stop-color="#F4DEC2"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2p4w)"/>
+              <rect y="274" width="800" height="86" fill="#E0C39A"/>
+              <rect x="275" y="226" width="265" height="14" rx="5" fill="#BA885A"/>
+              <circle cx="485" cy="112" r="24" fill="#FFE69A" opacity="0.5"/>
+              <text x="485" y="120" text-anchor="middle" font-size="22" fill="#B5751C" font-weight="bold">✓</text>
+              ${drawCharacter({ x: 300, y: 208, scale: 0.96, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF8EE', vest: '#5E8C71', pants: '#4A5563', glasses: true, expr: 'happy', posture: 'sitting' })}
+              ${drawCharacter({ x: 505, y: 208, scale: 0.86, flip: true, hairStyle: 'girl-braids', shirt: '#7A96B0', pants: '#4B5763', expr: 'happy', posture: 'sitting', prop: 'pencil' })}
+            </svg>
+          `;
+
+        case 's2_p5_burnout':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="سلمى تتأمل الشمعة الذائبة بجانب النافذة">
+              <defs>
+                <linearGradient id="s2rain" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#53657A"/>
+                  <stop offset="100%" stop-color="#7B8C9E"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2rain)"/>
+              <rect y="274" width="800" height="86" fill="#5D6B7A"/>
+              <!-- Rainy window -->
+              <rect x="490" y="54" width="180" height="150" rx="10" fill="#3B4D61" stroke="#8FA0B2" stroke-width="5"/>
+              <g stroke="#B8CEE3" stroke-width="2" stroke-linecap="round" opacity="0.65">
+                <line x1="525" y1="80" x2="515" y2="105"/>
+                <line x1="575" y1="90" x2="565" y2="118"/>
+                <line x1="625" y1="74" x2="615" y2="102"/>
+                <line x1="550" y1="140" x2="540" y2="168"/>
+                <line x1="610" y1="148" x2="600" y2="176"/>
+              </g>
+              <!-- Melted candle stub -->
+              <ellipse cx="420" cy="268" rx="22" ry="6" fill="#ECE2D0"/>
+              <rect x="412" y="256" width="16" height="12" rx="3" fill="#F5EDE0"/>
+              ${drawCharacter({ x: 300, y: 215, scale: 1.0, hairStyle: 'hijab', hair: '#8D4E40', shirt: '#E4DCD1', vest: '#9E5B4C', pants: '#3E4854', glasses: true, expr: 'sad', posture: 'slumped' })}
+            </svg>
+          `;
+
+        case 's2_p5_balanced':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="صباح يوم الامتحان بابتسامة">
+              <defs>
+                <linearGradient id="s2p5w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFEEC7"/>
+                  <stop offset="100%" stop-color="#F7D9B4"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2p5w)"/>
+              <circle cx="150" cy="86" r="42" fill="#FFF7D4"/>
+              <rect y="274" width="800" height="86" fill="#DFBE92"/>
+              ${drawCharacter({ x: 315, y: 215, scale: 1.0, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF8EE', vest: '#5E8C71', pants: '#4A5563', glasses: true, expr: 'happy' })}
+              ${drawCharacter({ x: 490, y: 224, scale: 0.88, flip: true, hairStyle: 'girl-braids', shirt: '#7A96B0', pants: '#4B5763', expr: 'happy', prop: 'notebook' })}
+            </svg>
+          `;
+
+        case 's2_p6_burnout':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بعد سنة: مسافة وحذر">
+              <defs>
+                <linearGradient id="s2y1d" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#CED7E0"/>
+                  <stop offset="100%" stop-color="#DFDBD4"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2y1d)"/>
+              <rect y="274" width="800" height="86" fill="#B5B1AA"/>
+              <!-- Folded volunteer vest on shelf -->
+              <rect x="135" y="160" width="110" height="12" rx="4" fill="#9E7E5F"/>
+              <rect x="155" y="138" width="70" height="22" rx="6" fill="#B56554" opacity="0.7"/>
+              ${drawCharacter({ x: 560, y: 220, scale: 0.9, flip: true, hairStyle: 'girl-braids', shirt: '#6C849A', pants: '#4A5763', expr: 'sad', posture: 'slumped' })}
+            </svg>
+          `;
+
+        case 's2_p6_balanced':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بعد سنة: مريم تساعد طلاباً أصغر">
+              <defs>
+                <linearGradient id="s2y1w" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF2CF"/>
+                  <stop offset="100%" stop-color="#F6DFC2"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s2y1w)"/>
+              <rect y="274" width="800" height="86" fill="#E0C094"/>
+              <circle cx="400" cy="175" r="115" fill="none" stroke="#E5A94C" stroke-width="2" opacity="0.32"/>
+              <circle cx="400" cy="175" r="160" fill="none" stroke="#5E8C71" stroke-width="1.6" opacity="0.22"/>
+              ${drawCharacter({ x: 250, y: 215, scale: 0.96, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF8EE', vest: '#5E8C71', pants: '#4A5563', glasses: true, expr: 'happy' })}
+              ${drawCharacter({ x: 430, y: 218, scale: 0.92, hairStyle: 'girl-braids', shirt: '#7A96B0', vest: '#E5A94C', pants: '#4B5763', expr: 'happy', prop: 'notebook' })}
+              ${drawCharacter({ x: 575, y: 240, scale: 0.76, flip: true, hairStyle: 'boy-curly', shirt: '#D3856C', pants: '#586774', expr: 'happy' })}
+            </svg>
+          `;
+
+        /* ---------- STORY 3 SCENES ---------- */
+        case 's3_p1':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="أحمد يجلس محبطاً تحت شجرة الزيتون">
+              <defs>
+                <linearGradient id="s3bg1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F7DFC2"/>
+                  <stop offset="100%" stop-color="#E7D4BE"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3bg1)"/>
+              <rect y="270" width="800" height="90" fill="#D5BE9F"/>
+              <!-- Olive tree on right -->
+              <rect x="655" y="135" width="26" height="140" rx="8" fill="#8C6B4D"/>
+              <circle cx="640" cy="115" r="56" fill="#7D9B7E"/>
+              <circle cx="690" cy="108" r="48" fill="#6F8E70"/>
+              <circle cx="605" cy="138" r="40" fill="#8CA88C"/>
+              <!-- Wooden park bench -->
+              <rect x="425" y="230" width="195" height="15" rx="5" fill="#A67C52"/>
+              <rect x="445" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <rect x="590" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <!-- Ahmed sitting discouraged -->
+              ${drawCharacter({ x: 525, y: 210, scale: 0.96, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'sad', posture: 'sitting', prop: 'folder' })}
+              <!-- Tarek noticing from a distance -->
+              ${drawCharacter({ x: 205, y: 215, scale: 1.0, shirt: '#F7EFE2', vest: '#C98A4B', pants: '#4F5A54', expr: 'calm' })}
+            </svg>
+          `;
+
+        case 's3_p2':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="طارق يقترب بكوبين من الشاي الدافئ">
+              <defs>
+                <linearGradient id="s3bg2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FBE7C8"/>
+                  <stop offset="100%" stop-color="#EED8BA"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3bg2)"/>
+              <rect y="270" width="800" height="90" fill="#D9C09E"/>
+              <circle cx="660" cy="110" r="64" fill="#7D9B7E" opacity="0.85"/>
+              <rect x="410" y="230" width="215" height="15" rx="5" fill="#A67C52"/>
+              <rect x="430" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <rect x="595" y="245" width="13" height="44" fill="#7E5C3B"/>
+              ${drawCharacter({ x: 330, y: 215, scale: 1.02, shirt: '#F7EFE2', vest: '#C98A4B', pants: '#4F5A54', expr: 'calm', prop: 'tea' })}
+              ${drawCharacter({ x: 530, y: 210, scale: 0.96, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'sad', posture: 'sitting', prop: 'folder' })}
+            </svg>
+          `;
+
+        case 's3_p3_listen':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="طارق يجلس ويستمع بصدق لأحمد">
+              <defs>
+                <radialGradient id="s3warm" cx="50%" cy="48%" r="60%">
+                  <stop offset="0%" stop-color="#FFF4D1"/>
+                  <stop offset="100%" stop-color="#F5D7B2"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3warm)"/>
+              <rect y="270" width="800" height="90" fill="#DFBE92"/>
+              <circle cx="665" cy="106" r="64" fill="#7D9B7E" opacity="0.85"/>
+              <rect x="275" y="230" width="285" height="15" rx="5" fill="#A67C52"/>
+              <rect x="295" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <rect x="528" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <!-- Warm floating leaves -->
+              <ellipse cx="420" cy="108" rx="9" ry="4" transform="rotate(-24 420 108)" fill="#88A882" opacity="0.7"/>
+              <ellipse cx="365" cy="128" rx="8" ry="3.5" transform="rotate(18 365 128)" fill="#E5A94C" opacity="0.7"/>
+              ${drawCharacter({ x: 350, y: 210, scale: 0.98, shirt: '#FFF8EE', vest: '#C98A4B', pants: '#4F5A54', expr: 'calm', posture: 'sitting', prop: 'tea' })}
+              ${drawCharacter({ x: 485, y: 210, scale: 0.96, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'hopeful', posture: 'sitting', prop: 'folder' })}
+            </svg>
+          `;
+
+        case 's3_p3_lecture':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نصيحة سريعة لم تصل إلى القلب">
+              <defs>
+                <linearGradient id="s3cool" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D2DCE6"/>
+                  <stop offset="100%" stop-color="#C6CDD6"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3cool)"/>
+              <rect y="270" width="800" height="90" fill="#B1B8C0"/>
+              <rect x="405" y="230" width="215" height="15" rx="5" fill="#8C745D"/>
+              ${drawCharacter({ x: 310, y: 215, scale: 1.02, shirt: '#ECE7DF', vest: '#B08458', pants: '#4A5450', expr: 'distracted' })}
+              ${drawCharacter({ x: 525, y: 210, scale: 0.96, flip: true, shirt: '#768696', pants: '#4A5560', expr: 'sad', posture: 'slumped', prop: 'folder' })}
+            </svg>
+          `;
+
+        case 's3_p4':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="خطوة واحدة صغيرة معاً">
+              <defs>
+                <radialGradient id="s3p4g" cx="50%" cy="45%" r="62%">
+                  <stop offset="0%" stop-color="#FFF6D8"/>
+                  <stop offset="100%" stop-color="#F5D9B4"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3p4g)"/>
+              <rect y="270" width="800" height="90" fill="#E0C094"/>
+              <rect x="275" y="230" width="285" height="15" rx="5" fill="#A67C52"/>
+              <rect x="295" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <rect x="528" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <!-- Small glowing step icon -->
+              <circle cx="418" cy="112" r="24" fill="#FFE69A" opacity="0.65"/>
+              <text x="418" y="120" text-anchor="middle" font-size="22" fill="#9A6216" font-weight="bold">١</text>
+              ${drawCharacter({ x: 350, y: 210, scale: 0.98, shirt: '#FFF8EE', vest: '#C98A4B', pants: '#4F5A54', expr: 'happy', posture: 'sitting', prop: 'pencil' })}
+              ${drawCharacter({ x: 485, y: 210, scale: 0.96, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'hopeful', posture: 'sitting', prop: 'folder' })}
+            </svg>
+          `;
+
+        case 's3_p5':
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="أحمد يقف بأمل متجدد">
+              <defs>
+                <linearGradient id="s3p5g" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDE3B8"/>
+                  <stop offset="100%" stop-color="#F6C896"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3p5g)"/>
+              <circle cx="400" cy="112" r="52" fill="#FFF4C9" opacity="0.85"/>
+              <rect y="270" width="800" height="90" fill="#DBA977"/>
+              ${drawCharacter({ x: 300, y: 215, scale: 1.0, shirt: '#FFF8EE', vest: '#C98A4B', pants: '#4F5A54', expr: 'happy' })}
+              ${drawCharacter({ x: 500, y: 215, scale: 0.98, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'happy', prop: 'folder' })}
+            </svg>
+          `;
+
+        case 's3_p6':
+        default:
+          return `
+            <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="بعد سنة: الأثر يمتد من إنسان لآخر">
+              <defs>
+                <radialGradient id="s3y1" cx="50%" cy="46%" r="65%">
+                  <stop offset="0%" stop-color="#FFF7D8"/>
+                  <stop offset="100%" stop-color="#F4D7B0"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="360" fill="url(#s3y1)"/>
+              <rect y="270" width="800" height="90" fill="#DFBE92"/>
+              <!-- Golden ripple effect rings -->
+              <circle cx="400" cy="175" r="78" fill="none" stroke="#E5A94C" stroke-width="2.4" opacity="0.45"/>
+              <circle cx="400" cy="175" r="128" fill="none" stroke="#E5A94C" stroke-width="2" opacity="0.32"/>
+              <circle cx="400" cy="175" r="182" fill="none" stroke="#5E8C71" stroke-width="1.8" opacity="0.22"/>
+              <!-- Bench -->
+              <rect x="270" y="230" width="280" height="15" rx="5" fill="#A67C52"/>
+              <rect x="290" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <rect x="518" y="245" width="13" height="44" fill="#7E5C3B"/>
+              <!-- Ahmed now listening to someone else with tea -->
+              ${drawCharacter({ x: 345, y: 210, scale: 0.98, shirt: '#FFF8EE', vest: '#5E8C71', pants: '#4A5560', expr: 'happy', posture: 'sitting', prop: 'tea' })}
+              ${drawCharacter({ x: 485, y: 210, scale: 0.95, flip: true, hairStyle: 'short-neat', shirt: '#D99478', pants: '#586774', expr: 'hopeful', posture: 'sitting' })}
+            </svg>
+          `;
+      }
+    }
+
+    function renderBookCoverSvg(storyId) {
+      if (storyId === 'neglectful') {
+        return `
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="cov1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DCE7F0"/>
+                <stop offset="100%" stop-color="#F7E8D4"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="240" fill="url(#cov1)"/>
+            <rect y="185" width="320" height="55" fill="#DCC4A6"/>
+            <path d="M 0 28 Q 160 66 320 26" fill="none" stroke="#A68B6A" stroke-width="2"/>
+            <polygon points="72,41 90,44 79,60" fill="#E5A94C"/>
+            <polygon points="150,47 168,47 159,64" fill="#D36B52"/>
+            <polygon points="228,43 246,40 238,57" fill="#5E8C71"/>
+            ${drawCharacter({ x: 112, y: 152, scale: 0.72, shirt: '#FFF8EE', vest: '#5E8C71', pants: '#465869', expr: 'distracted', prop: 'phone' })}
+            ${drawCharacter({ x: 222, y: 164, scale: 0.58, flip: true, hairStyle: 'boy-curly', shirt: '#7F9EB2', pants: '#586774', expr: 'shy', prop: 'notebook' })}
+          </svg>
+        `;
+      }
+      if (storyId === 'burnout') {
+        return `
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="cov2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4A5A70"/>
+                <stop offset="100%" stop-color="#E8C7AE"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="240" fill="url(#cov2)"/>
+            <circle cx="160" cy="112" r="56" fill="#F9D58B" opacity="0.22"/>
+            <rect y="185" width="320" height="55" fill="#B58963"/>
+            <!-- Candle motif -->
+            <rect x="148" y="136" width="24" height="52" rx="5" fill="#FFF8EB" stroke="#D4B284" stroke-width="2"/>
+            <path d="M 160 104 Q 172 122 160 136 Q 148 122 160 104 Z" fill="#F2AE3D"/>
+            <path d="M 160 114 Q 166 124 160 132 Q 154 124 160 114 Z" fill="#FFF2B8"/>
+            ${drawCharacter({ x: 86, y: 156, scale: 0.68, hairStyle: 'hijab', hair: '#9E5847', shirt: '#FFF7EC', vest: '#D36B52', pants: '#4A5563', glasses: true, expr: 'tired', prop: 'books' })}
+            ${drawCharacter({ x: 238, y: 162, scale: 0.62, flip: true, hairStyle: 'girl-braids', shirt: '#7A96B0', pants: '#4B5763', expr: 'hopeful' })}
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="cov3" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#FFF5D4"/>
+              <stop offset="100%" stop-color="#E7D4B6"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#cov3)"/>
+          <circle cx="160" cy="115" r="66" fill="none" stroke="#E5A94C" stroke-width="2" opacity="0.45"/>
+          <circle cx="160" cy="115" r="98" fill="none" stroke="#5E8C71" stroke-width="1.6" opacity="0.28"/>
+          <rect y="185" width="320" height="55" fill="#D9BC94"/>
+          <rect x="78" y="164" width="164" height="10" rx="4" fill="#A67C52"/>
+          ${drawCharacter({ x: 122, y: 152, scale: 0.68, shirt: '#FFF8EE', vest: '#C98A4B', pants: '#4F5A54', expr: 'happy', posture: 'sitting', prop: 'tea' })}
+          ${drawCharacter({ x: 202, y: 152, scale: 0.66, flip: true, shirt: '#8596A6', pants: '#4A5560', expr: 'hopeful', posture: 'sitting' })}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       STORY DATA (3 COMPLETE BRANCHING STORIES × 6 PAGES EACH)
+       ========================================================================= */
+    const STORIES = [
+      {
+        id: 'neglectful',
+        theme: 'slate',
+        archetype: 'قصة المتطوع المهمل',
+        title: 'الكلمة اللي ما اتقالتش',
+        teaser: 'طفل خجول يقف عند باب القاعة حاملاً رسمته… ومتطوّع مشغول بهاتفه لا يلاحظه.',
+        decisionPageIndex: 1,
+        pages: [
+          {
+            getContent: () => ({
+              scene: 's1_p1',
+              lines: [
+                'في صباح يوم النشاط المجتمعي، كانت القاعة تفيض بالضحكات والألوان.',
+                'عند الباب وقف «يوسف» الصغير يضم كراسة رسمه بصمت، بينما مرّ المتطوّع «كريم» منشغلاً بإشعارات هاتفه.'
+              ],
+              empathy: {
+                who: 'بيفكر في إيه يوسف؟',
+                text: '«الكل هنا يعرف بعضه… يا ترى لو مشيت دلوقتي محدش هياخد باله أصلاً؟»',
+                pos: { top: '16%', left: '56%' }
+              }
+            })
+          },
+          {
+            getContent: () => ({
+              scene: 's1_p2',
+              lines: [
+                'جمع يوسف شجاعته، وخطا خطوتين نحو كريم وهو يمدّ كراسة رسمه بخجل.',
+                'في اللحظة نفسها اهتزّ هاتف كريم برسائل متلاحقة من مجموعة التنظيم… ماذا تفعل؟'
+              ],
+              empathy: {
+                who: 'بيفكر في إيه يوسف؟',
+                text: '«يمكن لو شاف رسمتي يقولي إنها حلوة… بس شكله مشغول أوي.»',
+                pos: { top: '14%', left: '52%' }
+              },
+              choices: [
+                {
+                  label: 'أكمّل ردود الهاتف وأقول له دون أن ألتفت: «استنى شوية يا بطل، مشغول دلوقتي»',
+                  branch: 'neglect'
+                },
+                {
+                  label: 'أشير بيدي نحو القاعة بسرعة وأنا أنظر للهاتف: «اقعد هناك مع الولاد»',
+                  branch: 'rushed'
+                },
+                {
+                  label: 'أضع الهاتف في جيبي، أنزل لمستواه، وأسأله بابتسامة: «ورّيني رسمتك الجميلة دي!»',
+                  branch: 'present'
+                }
+              ]
+            })
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'present') {
+                return {
+                  scene: 's1_p3_present',
+                  lines: [
+                    'انطفأت شاشة الهاتف… وأضاءت القاعة كلها في عيني يوسف.',
+                    'نزل كريم لمستواه وتأمل رسمة الصاروخ الصغير باهتمام صادق، فانفرجت أسارير الطفل بابتسامة خجولة.'
+                  ],
+                  empathy: {
+                    who: 'بيفكر في إيه يوسف؟',
+                    text: '«هو بجد وقف عشاني وساب الموبايل؟… رسمتي عجبته فعلاً!»',
+                    pos: { top: '14%', left: '50%' }
+                  }
+                };
+              }
+              return {
+                scene: 's1_p3_neglect',
+                lines: [
+                  branch === 'rushed'
+                    ? 'مرّت العبارة سريعة كالريح… وابتعد كريم نحو جدول المهام.'
+                    : 'ظلّ ضوء الشاشة يلمع على وجه كريم… وانطفأ الحماس الصغير في عيني يوسف.',
+                  'تراجعت يدا الطفل ببطء، وأعاد كراسته إلى صدره كأنه يعتذر عن وجوده.'
+                ],
+                empathy: {
+                  who: 'بيفكر في إيه يوسف؟',
+                  text: branch === 'rushed'
+                    ? '«أنا ماعرفش حد هناك… خايف أكون تقيل عليهم.»'
+                    : '«شكلهم مش شايفيني أصلاً… كان أحسن إني مكنتش آجي.»',
+                  pos: { top: '14%', left: '54%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'present') {
+                return {
+                  scene: 's1_p4_present',
+                  lines: [
+                    'عرّف كريم الطفل على صديقين عند طاولة الرسم، وطلب منه أن يريهم كيف رسم النجوم.',
+                    'خلال دقائق، ذاب الخجل، وارتفع صوت ضحكة يوسف لأول مرة وسط الجميع.'
+                  ],
+                  empathy: {
+                    who: 'بيفكر في إيه يوسف؟',
+                    text: '«المكان ده دافي أوي… نفسي أرجع الأسبوع الجاي كمان!»',
+                    pos: { top: '12%', left: '46%' }
+                  }
+                };
+              }
+              return {
+                scene: 's1_p4_neglect',
+                lines: [
+                  'بدأت الأنشطة في عمق القاعة، وراح كريم يضع علامات الإنجاز على ورقته راضياً عن التنظيم.',
+                  'أما يوسف فجلس صامتاً على المقعد قرب الباب، يخبّئ كراسته داخل حقيبته.'
+                ],
+                empathy: {
+                  who: 'بيفكر في إيه يوسف؟',
+                  text: '«المكان ده مش ليا… المرة الجاية هقعد في البيت أحسن.»',
+                  pos: { top: '14%', left: '54%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'present') {
+                return {
+                  scene: 's1_p5_present',
+                  lines: [
+                    'في نهاية اليوم، لوّح يوسف بيده من البوابة وهو يرفع لوحته الملونة بفخر.',
+                    'لم يكلّف الأمر كريم سوى دقيقة واحدة… لكنها منحت طفلاً كاملاً شعور الانتماء.'
+                  ]
+                };
+              }
+              return {
+                scene: 's1_p5_neglect',
+                lines: [
+                  'حين فرغت القاعة عند الغروب، لمح كريم نجمة ورقية صغيرة مطوية على المقعد قرب الباب.',
+                  'أدرك متأخراً أن أحداً كان ينتظر كلمة واحدة فقط… كلمة لم تُقَل.'
+                ]
+              };
+            }
+          },
+          {
+            isRipple: true,
+            getContent: (branch) => {
+              if (branch === 'present') {
+                return {
+                  scene: 's1_p6_present',
+                  eraBadge: 'بعد سنة...',
+                  lines: [
+                    'بعد عام كامل، يقف يوسف عند الباب نفسه… لكنه اليوم ليس الطفل الخجول.',
+                    'ها هو يمدّ قلماً ملوناً لطفلة جديدة مترددة ويقول لها: «تعالي، هرسم معاكي!»'
+                  ],
+                  moral: 'نظرة اهتمام صادقة وكلمة تشجيع صغيرة كافية لتُشعر إنساناً أنه مرئي ومُرحّب به.'
+                };
+              }
+              return {
+                scene: 's1_p6_neglect',
+                eraBadge: 'بعد سنة...',
+                lines: [
+                  'بعد عام كامل، لا يزال يوسف يمرّ أمام المركز المجتمعي من الرصيف المقابل دون أن يدخله.',
+                  'تعلّم في ذلك الصباح الصامت ألا يرفع يده ثانيةً… خوفاً من ألا يراه أحد.'
+                ],
+                moral: 'اللامبالاة غير المقصودة قد تجعل إنساناً يشعر أنه غير مرئي؛ انتباهك الصادق هو أول أشكال العطاء.'
+              };
+            }
+          }
+        ]
+      },
+
+      {
+        id: 'burnout',
+        theme: 'terracotta',
+        archetype: 'قصة المتطوع المحترق',
+        title: 'الشمعة اللي خلصت بدري',
+        teaser: 'متطوّعة متحمسة تعد بكل شيء بلا راحة… فهل يصمد العطاء حين ننسى طاقتنا؟',
+        decisionPageIndex: 1,
+        pages: [
+          {
+            getContent: () => ({
+              scene: 's2_p1',
+              lines: [
+                'بحماسٍ يملأ الغرفة، وعدت المتطوّعة «سلمى» الطالبة «مريم» أن تتكفل بمراجعة كل المواد لها يومياً حتى الامتحان.',
+                'تعلّقت مريم بذلك الوعد كطوق نجاة، وشعرت أخيراً أن أحداً سيرافقها حتى النهاية.'
+              ],
+              empathy: {
+                who: 'بتفكر في إيه مريم؟',
+                text: '«أخيراً حد هيقف جنبي بجد… السنة دي مش هتضيع مني!»',
+                pos: { top: '14%', left: '54%' }
+              }
+            })
+          },
+          {
+            getContent: () => ({
+              scene: 's2_p2',
+              lines: [
+                'بعد أسبوعين، الساعة الثانية بعد منتصف الليل… عينا سلمى مثقلتان بالإرهاق وسط أربع مهام تطوعية متراكمة.',
+                'تصلها رسالة تطلب منها استلام مهمة عاجلة إضافية غداً، في يوم مراجعة مريم الحاسم. ماذا تختار؟'
+              ],
+              empathy: {
+                who: 'بتفكر في إيه مريم في بيتها؟',
+                text: '«مستنية سلمى بكرة بفارغ الصبر عشان نشرح درس الهندسة سوا.»',
+                pos: { top: '14%', left: '50%' }
+              },
+              choices: [
+                {
+                  label: 'أوافق على المهمة الجديدة وأسهر للصبح… المتطوّع الحقيقي لا يقول «لا» أبداً!',
+                  branch: 'burnout'
+                },
+                {
+                  label: 'أكتم تعبي وأضغط على نفسي أكثر دون أن أطلب مساعدة من باقي الفريق',
+                  branch: 'overwork'
+                },
+                {
+                  label: 'أعتذر بلطف عن المهمة الإضافية، أرتاح جيداً، وأحافظ على التزامي مع مريم',
+                  branch: 'balanced'
+                }
+              ]
+            })
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'balanced') {
+                return {
+                  scene: 's2_p3_balanced',
+                  lines: [
+                    'في الصباح المشرق، وصلت سلمى بذهنٍ صافٍ وابتسامة هادئة وخطة مذاكرة واقعية.',
+                    'ولأنها احترمت حدود طاقتها، استطاعت أن تمنح مريم تركيزاً كاملاً وصبراً حقيقياً.'
+                  ],
+                  empathy: {
+                    who: 'بتفكر في إيه مريم؟',
+                    text: '«سلمى هادية ومرتبة… حاسة إني فعلاً أقدر أفهم المنهج ده!»',
+                    pos: { top: '14%', left: '52%' }
+                  }
+                };
+              }
+              return {
+                scene: 's2_p3_burnout',
+                lines: [
+                  'احترقت الشمعة بأسرع مما توقعت سلمى… وانهار جسدها من الإعياء فجأة صباح الموعد.',
+                  'لم تستطع الرد على الهاتف، بينما جلست مريم وحدها تنتظر في القاعة وتنظر إلى الساعة.'
+                ],
+                empathy: {
+                  who: 'بتفكر في إيه مريم؟',
+                  text: '«سلمى اتأخرت أوي وما بتردش… خايفة أكون تقيلة عليها أو زعلتها.»',
+                  pos: { top: '14%', left: '54%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'balanced') {
+                return {
+                  scene: 's2_p4_balanced',
+                  lines: [
+                    'أسبوعاً بعد أسبوع، استمرت الجلسات بإيقاعٍ هادئ وثابت لا يرهق أحداً.',
+                    'اليوم، حلّت مريم أصعب مسألة وحدها بالكامل، ولمعت عيناها بثقة لم تعرفها من قبل.'
+                  ],
+                  empathy: {
+                    who: 'بتفكر في إيه مريم؟',
+                    text: '«أنا حليتها لوحدي! وجودها الثابت معايا فرق في حياتي أوي.»',
+                    pos: { top: '14%', left: '50%' }
+                  }
+                };
+              }
+              return {
+                scene: 's2_p4_burnout',
+                lines: [
+                  'أمام الكرسي الفارغ قبل أسبوع الامتحان، أغلقت مريم كتابها بصمت.',
+                  'انسحبت سلمى من المبادرة كلها تحت وطأة الإرهاق والشعور بالذنب، تاركةً الوعد في منتصف الطريق.'
+                ],
+                empathy: {
+                  who: 'بتفكر في إيه مريم؟',
+                  text: '«كنت فاكرة إن المرة دي مختلفة… في الآخر كل الناس بتمشي وتسيبني.»',
+                  pos: { top: '14%', left: '52%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'balanced') {
+                return {
+                  scene: 's2_p5_balanced',
+                  lines: [
+                    'في صباح يوم الامتحان، ودّعت مريم سلمى بابتسامة واثقة وهدية ورقية صغيرة.',
+                    'وعادت سلمى إلى بيتها وفي قلبها طاقة ومحبة تكفي لموسمٍ جديد من العطاء.'
+                  ]
+                };
+              }
+              return {
+                scene: 's2_p5_burnout',
+                lines: [
+                  'عند النافذة الممطرة، تأملت سلمى بقايا شمعة ذابت قبل أن ينتهي الليل.',
+                  'أدركت حينها أن قول «نعم» لكل شيء يعني أحياناً خذلان الوعد الأهم.'
+                ]
+              };
+            }
+          },
+          {
+            isRipple: true,
+            getContent: (branch) => {
+              if (branch === 'balanced') {
+                return {
+                  scene: 's2_p6_balanced',
+                  eraBadge: 'بعد سنة...',
+                  lines: [
+                    'بعد عام كامل، نجحت مريم بتفوّق وانضمت إلى حلقة المذاكرة لتساعد طلاباً أصغر منها.',
+                    'وما زالت سلمى تتطوّع كل أسبوع بشغفٍ متجدد… لأنها تعلّمت أن تحمي نورها.'
+                  ],
+                  moral: 'التوازن ليس أنانية بل جزء أصيل من المسؤولية؛ الشمعة المتزنة تضيء الطريق حتى آخره.'
+                };
+              }
+              return {
+                scene: 's2_p6_burnout',
+                eraBadge: 'بعد سنة...',
+                lines: [
+                  'بعد عام كامل، ما زال قميص التطوّع مطوياً على رفّ سلمى بعد أن أطفأ الاحتراق شغفها.',
+                  'أما مريم فما زالت تتردد قبل أن تثق بأي وعدٍ جديد يُقال لها.'
+                ],
+                moral: 'استنزاف نفسك يترك من يعتمدون عليك في منتصف الطريق؛ رعايتك لتوازنك هي التي تحمي وعودك.'
+              };
+            }
+          }
+        ]
+      },
+
+      {
+        id: 'balanced',
+        theme: 'sage',
+        archetype: 'قصة المتطوع المتوازن',
+        title: 'خمس دقايق فرقوا العمر كله',
+        teaser: 'شاب فقد الأمل وجلس وحيداً على مقعد الحديقة… ومتطوّع هادئ يهديه خمس دقائق من الإصغاء الصادق.',
+        decisionPageIndex: 1,
+        pages: [
+          {
+            getContent: () => ({
+              scene: 's3_p1',
+              lines: [
+                'في أصيل يومٍ دافئ، وبينما كان الجميع يغادر المركز، لمح المتطوّع «طارق» شاباً يُدعى «أحمد» يجلس وحيداً تحت شجرة الزيتون.',
+                'كان أحمد يمسك ملف أوراقه المجعّد وينظر إلى الأرض وكأنه قرّر الاستسلام.'
+              ],
+              empathy: {
+                who: 'بيفكر في إيه أحمد؟',
+                text: '«تلات مرات أترفض… خلاص، واضح إني مش نافع في أي حاجة.»',
+                pos: { top: '14%', left: '50%' }
+              }
+            })
+          },
+          {
+            getContent: () => ({
+              scene: 's3_p2',
+              lines: [
+                'أحضر طارق كوبين من الشاي الدافئ واستأذن بلطف أن يجلس لخمس دقائق فقط.',
+                'تنهد أحمد وقال بصوتٍ خافت: «ما تتعبش نفسك يا أستاذ… أنا حاولت كتير ومفيش فايدة.» كيف تستجيب؟'
+              ],
+              empathy: {
+                who: 'بيفكر في إيه أحمد؟',
+                text: '«أكيد هيقولي كلام محفوظ عن الأمل وهو ما يعرفش أنا تعبت قد إيه.»',
+                pos: { top: '14%', left: '50%' }
+              },
+              choices: [
+                {
+                  label: 'أجلس بهدوء وأصغي بصدق دون أحكام: «الرفض متعب فعلاً… تحب تحكيلي إيه اللي حصل؟»',
+                  branch: 'listen'
+                },
+                {
+                  label: 'أستمع له باهتمام أولاً، ثم أقترح خطوة صغيرة ممكنة: «إيه رأيك نرتّب سطرين بس في الورقة دي سوا؟»',
+                  branch: 'step'
+                },
+                {
+                  label: 'أقف وأعطيه نصيحة سريعة: «لازم تبقى متفائل وتشد حيلك أكتر!»',
+                  branch: 'lecture'
+                }
+              ]
+            })
+          },
+          {
+            getContent: (branch) => {
+              if (branch === 'lecture') {
+                return {
+                  scene: 's3_p3_lecture',
+                  lines: [
+                    'أومأ أحمد برأسه مجاملةً وأغلق ملفه ببطء… فقد كانت الكلمات السريعة أثقل من الصمت.',
+                    'لاحظ طارق انطفاء نظرته فوراً، فأدرك أن النصيحة قبل الإصغاء لا تداوي قلباً متعباً.'
+                  ],
+                  empathy: {
+                    who: 'بيفكر في إيه أحمد؟',
+                    text: '«كنت عارف… الكلام سهل، بس محدش فاهم أنا حاسس بإيه.»',
+                    pos: { top: '14%', left: '52%' }
+                  }
+                };
+              }
+              return {
+                scene: 's3_p3_listen',
+                lines: [
+                  'سكن الضجيج حول المقعد، وبدا أن نور الأصيل صار أكثر دفئاً.',
+                  'تحدّث أحمد لأول مرة دون أن يقاطعه أحد أو يقلّل من تعبه، فارتخى كتفاه المثقلان ببطء.'
+                ],
+                empathy: {
+                  who: 'بيفكر في إيه أحمد؟',
+                  text: '«أول مرة حد يسمعني بجد… من غير ما يحكم عليّا ولا يستعجلني.»',
+                  pos: { top: '14%', left: '48%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: (branch) => {
+              const introLine = branch === 'lecture'
+                ? 'اعتذر طارق بلطف، وجلس إلى جواره بصمتٍ صادق ليستمع له أولاً… ثم فتحا الملف معاً بهدوء.'
+                : 'لم يَعِد طارق بمعجزات ولم يحاول حلّ حياة أحمد كلها في جلسة واحدة.';
+              return {
+                scene: 's3_p4',
+                lines: [
+                  introLine,
+                  'اكتفى باقتراح خطوة واحدة صغيرة وممكنة للغد: كتابة ثلاث مهارات حقيقية بوضوح، والتدرّب على تقديم نفسه في دقيقتين.'
+                ],
+                empathy: {
+                  who: 'بيفكر في إيه أحمد؟',
+                  text: '«خطوة واحدة صغيرة بس؟… دي أقدر أعملها بكرة فعلاً!»',
+                  pos: { top: '14%', left: '48%' }
+                }
+              };
+            }
+          },
+          {
+            getContent: () => ({
+              scene: 's3_p5',
+              lines: [
+                'مرّت خمس دقائق فقط… لكن أحمد وقف هذه المرة مرفوع الرأس بابتسامة هادئة وملفٍ مرتّب.',
+                'وعاد طارق إلى بيته مطمئناً ومتزناً، لأنه قدّم ما يقدر عليه بصدقٍ كامل.'
+              ],
+              empathy: {
+                who: 'بيفكر في إيه أحمد؟',
+                text: '«خمس دقايق بس… بس رجّعولي ثقتي في نفسي من تاني.»',
+                pos: { top: '14%', left: '50%' }
+              }
+            })
+          },
+          {
+            isRipple: true,
+            getContent: () => ({
+              scene: 's3_p6',
+              eraBadge: 'بعد سنة...',
+              lines: [
+                'بعد عام كامل، يعمل أحمد في حرفته التي أحبّها… وفي وقت فراغه يجلس على المقعد نفسه.',
+                'يمدّ كوب شاي دافئ لشابٍ جديد فقد الأمل، ويقول له بهدوء: «عندك خمس دقايق نحكي سوا؟»'
+              ],
+              moral: 'لا تحتاج أن تغيّر العالم وحدك؛ خمس دقائق من الحضور الصادق وخطوة صغيرة ممكنة تصنع أثراً يمتد العمر كله.'
+            })
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       DOM REFERENCES
+       ========================================================================= */
+    const shelfView = document.getElementById('shelfView');
+    const readerView = document.getElementById('readerView');
+    const booksGrid = document.getElementById('booksGrid');
+    const shelfProgressText = document.getElementById('shelfProgressText');
+    const shelfProgressDots = document.getElementById('shelfProgressDots');
+    const completionBanner = document.getElementById('completionBanner');
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+
+    const backToShelfBtn = document.getElementById('backToShelfBtn');
+    const readerStoryTitle = document.getElementById('readerStoryTitle');
+    const pageCounter = document.getElementById('pageCounter');
+    const bookFrame = document.getElementById('bookFrame');
+    const sceneEraBadge = document.getElementById('sceneEraBadge');
+    const sceneSvgMount = document.getElementById('sceneSvgMount');
+    const thoughtCloud = document.getElementById('thoughtCloud');
+    const thoughtLabel = document.getElementById('thoughtLabel');
+    const thoughtText = document.getElementById('thoughtText');
+    const empathyToggleBtn = document.getElementById('empathyToggleBtn');
+    const empathyBtnLabel = document.getElementById('empathyBtnLabel');
+    const narrativeLines = document.getElementById('narrativeLines');
+    const moralRibbon = document.getElementById('moralRibbon');
+    const moralText = document.getElementById('moralText');
+    const choicesList = document.getElementById('choicesList');
+    const navActions = document.getElementById('navActions');
+    const bookDots = document.getElementById('bookDots');
+
+    /* =========================================================================
+       RENDER SHELF
+       ========================================================================= */
+    function renderShelf() {
+      const doneCount = state.completed.length;
+      shelfProgressText.textContent = `${toArabicDigits(doneCount)} من ${toArabicDigits(STORIES.length)} قصص مقروءة`;
+
+      const dots = shelfProgressDots.querySelectorAll('.progress-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('done', idx < doneCount);
+      });
+
+      completionBanner.classList.toggle('hidden', doneCount < STORIES.length);
+
+      booksGrid.innerHTML = '';
+      STORIES.forEach((story) => {
+        const isDone = state.completed.includes(story.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'book-card';
+        btn.dataset.theme = story.theme;
+        btn.setAttribute('aria-label', `${story.archetype}: ${story.title}`);
+
+        btn.innerHTML = `
+          <div class="book-cover-frame">
+            ${isDone ? '<span class="completed-ribbon">✓ تمّت القراءة</span>' : ''}
+            ${renderBookCoverSvg(story.id)}
+          </div>
+          <div class="book-meta">
+            <span class="book-archetype">${story.archetype}</span>
+            <h2 class="book-name">«${story.title}»</h2>
+            <p class="book-teaser">${story.teaser}</p>
+            <span class="book-cta">
+              <span>${isDone ? 'اقرأها مجدداً' : 'افتح القصة'}</span>
+              <span aria-hidden="true">←</span>
+            </span>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => openStory(story.id));
+        booksGrid.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       STORY NAVIGATION & PAGE TURNING
+       ========================================================================= */
+    function getCurrentStory() {
+      return STORIES.find(s => s.id === state.storyId) || null;
+    }
+
+    function openStory(storyId) {
+      state.view = 'reader';
+      state.storyId = storyId;
+      state.pageIndex = 0;
+      state.branch = null;
+      state.empathyOpen = false;
+
+      shelfView.classList.add('hidden');
+      readerView.classList.remove('hidden');
+      renderPage(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToShelf(markDone = false) {
+      if (markDone && state.storyId && !state.completed.includes(state.storyId)) {
+        state.completed.push(state.storyId);
+        saveCompleted();
+      }
+      state.view = 'shelf';
+      readerView.classList.add('hidden');
+      shelfView.classList.remove('hidden');
+      renderShelf();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function transitionToPage(nextIndex, nextBranch = state.branch) {
+      bookFrame.classList.remove('turning-in');
+      bookFrame.classList.add('turning-out');
+
+      setTimeout(() => {
+        state.pageIndex = nextIndex;
+        state.branch = nextBranch;
+        state.empathyOpen = false;
+        renderPage(true);
+      }, 210);
+    }
+
+    function renderPage(animateIn = true) {
+      const story = getCurrentStory();
+      if (!story) return;
+
+      const pageDef = story.pages[state.pageIndex];
+      const content = pageDef.getContent(state.branch);
+      const totalPages = story.pages.length;
+
+      // Mark story completed once the user reaches the closing Ripple Effect page
+      if (pageDef.isRipple && !state.completed.includes(story.id)) {
+        state.completed.push(story.id);
+        saveCompleted();
+      }
+
+      readerStoryTitle.textContent = `${story.archetype} — «${story.title}»`;
+      pageCounter.textContent = `صفحة ${toArabicDigits(state.pageIndex + 1)} من ${toArabicDigits(totalPages)}`;
+
+      // Scene SVG
+      sceneSvgMount.innerHTML = renderSceneSvg(content.scene);
+
+      // Era badge ("بعد سنة...")
+      if (content.eraBadge) {
+        sceneEraBadge.textContent = content.eraBadge;
+        sceneEraBadge.classList.remove('hidden');
+      } else {
+        sceneEraBadge.classList.add('hidden');
+      }
+
+      // Empathy Lens ("بيفكر في إيه؟")
+      thoughtCloud.classList.remove('visible');
+      if (content.empathy) {
+        empathyToggleBtn.classList.remove('hidden');
+        empathyToggleBtn.classList.remove('active');
+        empathyToggleBtn.setAttribute('aria-pressed', 'false');
+        empathyBtnLabel.textContent = 'بيفكر في إيه؟';
+        thoughtLabel.textContent = content.empathy.who || 'بيفكر في إيه؟';
+        thoughtText.textContent = content.empathy.text;
+        thoughtCloud.style.top = content.empathy.pos?.top || '14%';
+        thoughtCloud.style.left = content.empathy.pos?.left || '50%';
+        thoughtCloud.style.transform = '';
+      } else {
+        empathyToggleBtn.classList.add('hidden');
+      }
+
+      // Narrative Lines
+      narrativeLines.innerHTML = '';
+      content.lines.forEach((line, i) => {
+        const p = document.createElement('p');
+        p.className = 'narrative-line' + (pageDef.isRipple && i === 0 ? ' emphasis' : '');
+        p.textContent = line;
+        narrativeLines.appendChild(p);
+      });
+
+      // Moral Ribbon
+      if (content.moral) {
+        moralText.textContent = content.moral;
+        moralRibbon.classList.remove('hidden');
+      } else {
+        moralRibbon.classList.add('hidden');
+      }
+
+      // Choices vs Navigation Buttons
+      choicesList.innerHTML = '';
+      navActions.innerHTML = '';
+
+      if (content.choices && content.choices.length > 0) {
+        choicesList.classList.remove('hidden');
+        const letters = ['أ', 'ب', 'ج'];
+        content.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.innerHTML = `
+            <span class="choice-badge">${letters[idx] || toArabicDigits(idx + 1)}</span>
+            <span>${choice.label}</span>
+          `;
+          btn.addEventListener('click', () => {
+            transitionToPage(state.pageIndex + 1, choice.branch);
+          });
+          choicesList.appendChild(btn);
+        });
+
+        if (state.pageIndex > 0) {
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'btn-subtle';
+          prevBtn.innerHTML = '<span aria-hidden="true">→</span><span>الصفحة السابقة</span>';
+          prevBtn.addEventListener('click', () => transitionToPage(state.pageIndex - 1));
+          navActions.appendChild(prevBtn);
+        }
+      } else {
+        choicesList.classList.add('hidden');
+
+        if (pageDef.isRipple) {
+          const replayBtn = document.createElement('button');
+          replayBtn.type = 'button';
+          replayBtn.className = 'btn-secondary';
+          replayBtn.innerHTML = '<span aria-hidden="true">↺</span><span>جرّب تصرف مختلف</span>';
+          replayBtn.addEventListener('click', () => {
+            transitionToPage(story.decisionPageIndex, null);
+          });
+          navActions.appendChild(replayBtn);
+
+          const shelfBtn = document.createElement('button');
+          shelfBtn.type = 'button';
+          shelfBtn.className = 'btn-primary';
+          shelfBtn.innerHTML = '<span>العودة إلى رف القصص</span><span aria-hidden="true">✓</span>';
+          shelfBtn.addEventListener('click', () => returnToShelf(true));
+          navActions.appendChild(shelfBtn);
+        } else {
+          if (state.pageIndex > 0) {
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'btn-subtle';
+            prevBtn.innerHTML = '<span aria-hidden="true">→</span><span>السابقة</span>';
+            prevBtn.addEventListener('click', () => transitionToPage(state.pageIndex - 1));
+            navActions.appendChild(prevBtn);
+          }
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-primary';
+          nextBtn.innerHTML = '<span>الصفحة التالية</span><span aria-hidden="true">←</span>';
+          nextBtn.addEventListener('click', () => transitionToPage(state.pageIndex + 1));
+          navActions.appendChild(nextBtn);
+        }
+      }
+
+      // Page Dots
+      bookDots.innerHTML = '';
+      for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'book-dot';
+        if (i === state.pageIndex) dot.classList.add('active');
+        else if (i < state.pageIndex) dot.classList.add('visited');
+        bookDots.appendChild(dot);
+      }
+
+      // Animate in
+      bookFrame.classList.remove('turning-out');
+      if (animateIn) {
+        void bookFrame.offsetWidth;
+        bookFrame.classList.add('turning-in');
+      }
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    empathyToggleBtn.addEventListener('click', () => {
+      state.empathyOpen = !state.empathyOpen;
+      thoughtCloud.classList.toggle('visible', state.empathyOpen);
+      empathyToggleBtn.classList.toggle('active', state.empathyOpen);
+      empathyToggleBtn.setAttribute('aria-pressed', String(state.empathyOpen));
+      empathyBtnLabel.textContent = state.empathyOpen ? 'إخفاء الأفكار' : 'بيفكر في إيه؟';
+    });
+
+    backToShelfBtn.addEventListener('click', () => returnToShelf(false));
+
+    resetProgressBtn.addEventListener('click', () => {
+      state.completed = [];
+      saveCompleted();
+      renderShelf();
+    });
+
+    // Keyboard support for comfortable reading (Left arrow = next in RTL, Right arrow = prev)
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'reader') return;
+      const story = getCurrentStory();
+      if (!story) return;
+      const pageDef = story.pages[state.pageIndex];
+      const content = pageDef.getContent(state.branch);
+      const hasChoices = Boolean(content.choices && content.choices.length > 0);
+
+      if (e.key === 'ArrowLeft' && !hasChoices && !pageDef.isRipple) {
+        transitionToPage(state.pageIndex + 1);
+      } else if (e.key === 'ArrowRight' && state.pageIndex > 0) {
+        transitionToPage(state.pageIndex - 1);
+      } else if (e.key === 'Escape') {
+        returnToShelf(false);
+      }
+    });
+
+    /* =========================================================================
+       INIT
+       ========================================================================= */
+    renderShelf();
+  </script>
+</body>
+</html>
